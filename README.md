@@ -77,6 +77,18 @@ sam build -t infra/template.yaml
 
 Las pruebas en [tests](tests/) simulan los clientes AWS y el DOM. El runtime de Lambda proporciona boto3. Las funciones empaquetan el directorio backend para compartir el modelo y la lógica de recuperación.
 
+### Recorrido local en Chrome
+
+Con el entorno Python preparado, ejecutar desde la raíz del repositorio.
+
+```powershell
+.\.venv\Scripts\python.exe tests/recorrido.py
+```
+
+Abrir [la prueba local](http://127.0.0.1:8741/) en una sola pestaña. El recorrido se ejecuta automáticamente y muestra [trece comprobaciones](evidencias/17-recorrido-local.jpg). Comprueba el alta, el rechazo de duplicados (HTTP 409 esperado), la edición, el filtrado, la eliminación y la recuperación de NAV-9001. Compara los hashes de las dos versiones y comprueba que el reintento no genere eventos adicionales.
+
+La prueba usa los formularios del frontend y los handlers Python del proyecto. Simula la autenticación, los eventos del Stream y los servicios AWS en memoria. Cada recarga reinicia la prueba. Cerrar el servidor con Ctrl+C. Los archivos de prueba se mantienen fuera del directorio publicado en S3.
+
 ## Despliegue
 
 Conservar la sesión de PowerShell anterior. Si falta la CLI, instalarla desde la [guía de AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html). Ejecutar solo en la cuenta del reto.
