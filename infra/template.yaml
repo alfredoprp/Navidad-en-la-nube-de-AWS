@@ -156,6 +156,46 @@ Resources:
             JwtConfiguration:
               issuer: !GetAtt Users.ProviderURL
               audience: [!Ref Client]
+  Crud:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: crud.app.handler
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:DeleteItem, dynamodb:Scan]
+              Resource: !GetAtt Solicitudes.Arn
+      Events:
+        Route0:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: GET
+            Path: /solicitudes
+        Route1:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: POST
+            Path: /solicitudes
+        Route2:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: GET
+            Path: /solicitudes/{id}
+        Route3:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: PUT
+            Path: /solicitudes/{id}
+        Route4:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: DELETE
+            Path: /solicitudes/{id}
 Outputs:
   ApiUrl:
     Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}'
