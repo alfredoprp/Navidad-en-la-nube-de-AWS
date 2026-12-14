@@ -1,10 +1,14 @@
-from common import http, pages, table
+from boto3.dynamodb.conditions import Key
+from common import audit, http, pages, table
 from history import groups, latest, versions, valid
 from model import digest, differences, identifier
 
 
 @http
 def handler(route, key, query, data):
+    if route == "GET /incidentes":
+        return 200, audit.query(KeyConditionExpression=Key("entidad_id").eq("Incidente"),
+                                ScanIndexForward=False, Limit=20)["Items"]
     if key:
         events = versions(identifier(key))
         for event in events:

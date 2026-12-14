@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 import boto3
 from boto3.dynamodb.types import TypeDeserializer
 from botocore.exceptions import ClientError
+from alerts import detect
 from common import audit, log
 from model import digest, intact, plain
 
@@ -53,6 +54,5 @@ def archive(record):
 
 
 def handler(event, context):
-    for record in event["Records"]:
-        archive(record)
+    detect([archive(record) for record in event["Records"]])
     log.info("Eventos procesados: %d", len(event["Records"]))

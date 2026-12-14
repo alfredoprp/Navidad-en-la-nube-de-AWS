@@ -2,6 +2,13 @@ AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description: MEGATHLON 2026 - Navidad en la nube
 Parameters:
+  AlertEmail:
+    Type: String
+    Default: ''
+  Threshold:
+    Type: Number
+    MinValue: 1
+    Default: 5
   ProtectTables:
     Type: String
     AllowedValues: ['true', 'false']
@@ -15,6 +22,7 @@ Parameters:
     AllowedValues: ['true', 'false']
     Default: 'false'
 Conditions:
+  SendMail: !Not [!Equals [!Ref AlertEmail, '']]
   Protected: !Equals [!Ref ProtectTables, 'true']
   Keep: !Equals [!Ref RetainData, 'true']
   Locked: !Equals [!Ref ObjectLock, 'true']
@@ -196,6 +204,26 @@ Resources:
             ApiId: !Ref Api
             Method: DELETE
             Path: /solicitudes/{id}
+  Alerts:
+    Type: AWS::SNS::Topic
+  Email:
+    Type: AWS::SNS::Subscription
+    Condition: SendMail
+    Properties:
+      TopicArn: !Ref Alerts
+      Protocol: email
+      Endpoint: !Ref AlertEmail
+  BurstAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: Navidad2026
+      MetricName: Cambios60s
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: !Ref Threshold
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
   Archive:
     Type: AWS::Serverless::Function
     Properties:
@@ -209,8 +237,21 @@ Resources:
               Action: [s3:PutObject]
               Resource: !Sub '${History.Arn}/history/Solicitudes/*'
             - Effect: Allow
-              Action: [dynamodb:PutItem]
+              Action: [dynamodb:PutItem, dynamodb:Query, dynamodb:GetItem, dynamodb:UpdateItem]
               Resource: !GetAtt Auditoria.Arn
+            - Effect: Allow
+              Action: sns:Publish
+              Resource: !Ref Alerts
+            - Effect: Allow
+              Action: cloudwatch:PutMetricData
+              Resource: '*'
+              Condition:
+                StringEquals:
+                  cloudwatch:namespace: Navidad2026
+      Environment:
+        Variables:
+          TOPIC: !Ref Alerts
+          THRESHOLD: !Ref Threshold
       Timeout: 120
       Events:
         Changes:
@@ -245,6 +286,12 @@ Resources:
             ApiId: !Ref Api
             Method: GET
             Path: /integridad
+        Route2:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: GET
+            Path: /incidentes
   Recovery:
     Type: AWS::Serverless::Function
     Properties:
