@@ -43,7 +43,7 @@ flowchart TD
 | SNS | Publica incidentes con IDs y conteos. Correo y recuperación automática son suscripciones opcionales. |
 | CloudWatch | Registros por siete días, métrica Cambios60s y alarma por umbral. |
 
-La región predeterminada es `us-east-1`. Los nombres fijos `Solicitudes` y `Auditoria` requieren una región donde estén disponibles. No se provisionan servidores, NAT Gateway ni capacidad fija. **El coste cero no se puede garantizar.** PITR, las restauraciones, las solicitudes, el almacenamiento y la telemetría pueden consumir créditos o generar cargos. Revisar la [tarifa de DynamoDB](https://aws.amazon.com/dynamodb/pricing/on-demand/) y la cobertura de la cuenta antes de desplegar.
+La región predeterminada de los scripts es `us-east-1`. El stack del reto se desplegó en `us-east-2` (Ohio). Pasar siempre la región del stack a los scripts. Los nombres fijos `Solicitudes` y `Auditoria` requieren una región donde estén disponibles. No se provisionan servidores, NAT Gateway ni capacidad fija. **El coste cero no se puede garantizar.** PITR, las restauraciones, las solicitudes, el almacenamiento y la telemetría pueden consumir créditos o generar cargos. Revisar la [tarifa de DynamoDB](https://aws.amazon.com/dynamodb/pricing/on-demand/) y la cobertura de la cuenta antes de desplegar.
 
 ## Preparación y pruebas locales
 
@@ -52,12 +52,12 @@ Desde la raíz en PowerShell, usar Python 3.12, Node.js para las pruebas de inte
 ```powershell
 Set-Location C:\Users\user\Navidad-en-la-nube-de-AWS
 $env:Path = "C:\Program Files\Amazon\AWSSAMCLI\bin;C:\Program Files\Amazon\AWSCLIV2;$env:Path"
-$region = "us-east-1"
+$region = "us-east-2"  # Región del stack del reto en Ohio
 $stack = "navidad-2026"
 $env:AWS_DEFAULT_REGION = $region
 py -3.12 -m venv .venv
 $python = ".\.venv\Scripts\python.exe"
-& $python -m pip install boto3
+& $python -m pip install "boto3[crt]"
 & $python -m unittest discover -s tests -v
 node --check frontend/app.js
 node tests/frontend.cjs
@@ -242,5 +242,4 @@ En Ohio se volvió a proporcionar a CloudFormation la plantilla original empaque
 |---|---|
 | Arquitectura | Captura del stack, OAC, Stream y PITR |
 | Avisos | Correo SNS si se confirma la suscripción |
-| AutoHeal opcional | Parámetro activo, registros y nuevo cotejo |
 | PITR opcional | Instante, tabla nueva y verificación |
