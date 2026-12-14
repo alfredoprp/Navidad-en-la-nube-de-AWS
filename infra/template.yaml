@@ -1,0 +1,169 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: MEGATHLON 2026 - Navidad en la nube
+Parameters:
+  ProtectTables:
+    Type: String
+    AllowedValues: ['true', 'false']
+    Default: 'false'
+  RetainData:
+    Type: String
+    AllowedValues: ['true', 'false']
+    Default: 'false'
+  ObjectLock:
+    Type: String
+    AllowedValues: ['true', 'false']
+    Default: 'false'
+Conditions:
+  Protected: !Equals [!Ref ProtectTables, 'true']
+  Keep: !Equals [!Ref RetainData, 'true']
+  Locked: !Equals [!Ref ObjectLock, 'true']
+Globals:
+  Function:
+    Runtime: python3.12
+    CodeUri: ../backend/
+    Timeout: 28
+    MemorySize: 512
+    Environment:
+      Variables:
+        TABLE: !Ref Solicitudes
+        AUDIT: !Ref Auditoria
+        HISTORY: !Ref History
+Resources:
+  Solicitudes:
+    Type: AWS::DynamoDB::Table
+    UpdateReplacePolicy: !If [Keep, Retain, Delete]
+    DeletionPolicy: !If [Keep, Retain, Delete]
+    Properties:
+      TableName: Solicitudes
+      BillingMode: PAY_PER_REQUEST
+      DeletionProtectionEnabled: !If [Protected, true, false]
+      AttributeDefinitions:
+        - {AttributeName: id_solicitud, AttributeType: S}
+      KeySchema:
+        - {AttributeName: id_solicitud, KeyType: HASH}
+      PointInTimeRecoverySpecification: {PointInTimeRecoveryEnabled: true}
+      StreamSpecification: {StreamViewType: NEW_AND_OLD_IMAGES}
+  Auditoria:
+    Type: AWS::DynamoDB::Table
+    UpdateReplacePolicy: !If [Keep, Retain, Delete]
+    DeletionPolicy: !If [Keep, Retain, Delete]
+    Properties:
+      TableName: Auditoria
+      BillingMode: PAY_PER_REQUEST
+      DeletionProtectionEnabled: !If [Protected, true, false]
+      AttributeDefinitions:
+        - {AttributeName: entidad_id, AttributeType: S}
+        - {AttributeName: timestamp, AttributeType: S}
+      KeySchema:
+        - {AttributeName: entidad_id, KeyType: HASH}
+        - {AttributeName: timestamp, KeyType: RANGE}
+  History:
+    Type: AWS::S3::Bucket
+    UpdateReplacePolicy: !If [Keep, Retain, Delete]
+    DeletionPolicy: !If [Keep, Retain, Delete]
+    Properties:
+      VersioningConfiguration: {Status: Enabled}
+      ObjectLockEnabled: !If [Locked, true, !Ref 'AWS::NoValue']
+      ObjectLockConfiguration: !If
+        - Locked
+        - ObjectLockEnabled: Enabled
+          Rule:
+            DefaultRetention: {Mode: GOVERNANCE, Days: 7}
+        - !Ref 'AWS::NoValue'
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+  Site:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+  Access:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${AWS::StackName}-site'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        DefaultRootObject: index.html
+        HttpVersion: http2
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: site
+            DomainName: !GetAtt Site.RegionalDomainName
+            OriginAccessControlId: !Ref Access
+            S3OriginConfig: {OriginAccessIdentity: ''}
+        DefaultCacheBehavior:
+          TargetOriginId: site
+          ViewerProtocolPolicy: redirect-to-https
+          Compress: true
+          DefaultTTL: 60
+          ForwardedValues: {QueryString: false}
+  SitePolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Site
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: cloudfront.amazonaws.com}
+            Action: s3:GetObject
+            Resource: !Sub '${Site.Arn}/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
+  Users:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      AdminCreateUserConfig: {AllowAdminCreateUserOnly: true}
+  Client:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref Users
+      GenerateSecret: false
+      ExplicitAuthFlows: [ALLOW_USER_PASSWORD_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: [!Sub 'https://${Distribution.DomainName}']
+        AllowMethods: [GET, POST, PUT, DELETE, OPTIONS]
+        AllowHeaders: [content-type, authorization]
+      Auth:
+        DefaultAuthorizer: Operators
+        Authorizers:
+          Operators:
+            IdentitySource: '$request.header.Authorization'
+            JwtConfiguration:
+              issuer: !GetAtt Users.ProviderURL
+              audience: [!Ref Client]
+Outputs:
+  ApiUrl:
+    Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}'
+  CloudFrontUrl:
+    Value: !Sub 'https://${Distribution.DomainName}'
+  SiteBucket: {Value: !Ref Site}
+  HistoryBucket: {Value: !Ref History}
+  RequestsTable: {Value: !Ref Solicitudes}
+  AuditTable: {Value: !Ref Auditoria}
+  PoolId: {Value: !Ref Users}
+  ClientId: {Value: !Ref Client}
