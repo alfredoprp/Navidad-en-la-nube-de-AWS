@@ -1,5 +1,7 @@
 # Navidad en la nube de AWS · MEGATHLON 2026
 
+**¿Es tu primera vez en el proyecto?** Sigue la [guía para revisar y probar Santa Cloud desde otra computadora](docs/README-companera.md). Incluye el acceso a GitHub y una prueba local sin cuenta de AWS.
+
 El equipo del Polo Norte administra cada solicitud de regalo como una fila. La aplicación permite buscar por ID, nombre o apellido, filtrar por país y estado, editar, eliminar y recuperar solicitudes. El historial proviene de DynamoDB Streams, por lo que también observa cambios hechos desde la consola o la CLI.
 
 **Demostración recomendada.** Cargar el CSV, esperar 1.000 solicitudes sanas, sabotear diez registros, inspeccionar la alerta, restaurar el intervalo y acreditar el resultado con el CSV independiente. Mantener AutoHeal apagado durante la primera demostración para observar el daño.
