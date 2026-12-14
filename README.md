@@ -1,2 +1,222 @@
-# Navidad-en-la-nube-de-AWS
-El objetivo de esta misión es evitar que el Grinch arruine la entrega de regalos de este año con una protección y restauración de los registros de los mismos regalos.
+# Navidad en la nube de AWS · MEGATHLON 2026
+
+El equipo del Polo Norte administra cada solicitud de regalo como una fila. La aplicación permite buscar por ID, nombre o apellido, filtrar por país y estado, editar, eliminar y recuperar solicitudes. El historial proviene de DynamoDB Streams, por lo que también observa cambios hechos desde la consola o la CLI.
+
+**Demostración recomendada.** Cargar el CSV, esperar 1.000 solicitudes sanas, sabotear diez registros, inspeccionar la alerta, restaurar el intervalo y acreditar el resultado con el CSV independiente. Mantener AutoHeal apagado durante la primera demostración para observar el daño.
+
+## Arquitectura
+
+```mermaid
+flowchart TD
+  U[Operador] --> CF[CloudFront] -->|OAC| Web[S3 privado · frontend]
+  U -->|Ingreso| C[Cognito]
+  U -->|JWT| API[API Gateway HTTP API]
+  API --> CRUD[Lambda Crud]
+  API --> R[Lambda Reports]
+  API --> F[Lambda Recovery]
+  CSV[CSV oficial] --> Seed[seed_data.py] --> D[(Solicitudes · PITR)]
+  G[Consola o simulate_grinch.py] --> D
+  CRUD --> D
+  D -->|NEW_AND_OLD_IMAGES| S[Streams] --> A[Lambda Archive]
+  A --> H[S3 privado · historial versionado]
+  A --> B[(Auditoria)]
+  A --> M[CloudWatch · métrica y alarma]
+  A --> SNS[SNS] --> Email[Correo opcional]
+  SNS -. AutoHeal .-> L[Lambda Heal]
+  B --> R
+  D --> R
+  B --> F
+  B --> L
+  F --> D
+  L --> D
+  D --> V[verify_integrity.py]
+  CSV --> V
+```
+
+| Servicio | Función |
+|---|---|
+| AWS SAM y CloudFormation | Definen el stack en [infra/template.yaml](infra/template.yaml), sus parámetros y salidas. |
+| S3 y CloudFront | Distribuyen HTML, CSS y JavaScript sin compilación. El origen privado acepta lecturas de la distribución mediante OAC. Otro bucket conserva eventos con SSE-S3 y versionado. |
+| Cognito y API Gateway | Solo el administrador invita operadores. El navegador mantiene el JWT en memoria. HTTP API verifica emisor y audiencia, con CORS para la distribución. |
+| Lambda y IAM | Python 3.12. Un rol por función. Crud opera solicitudes, Archive procesa el Stream, Reports lee, Recovery y Heal restauran, ClearBuckets vacía S3 al eliminar el stack. |
+| DynamoDB y Streams | Dos tablas PAY_PER_REQUEST. Solicitudes tiene PITR. Auditoria conserva versiones, actividad e incidentes. Solo Solicitudes alimenta el Stream. |
+| SNS | Publica incidentes con IDs y conteos. Correo y recuperación automática son suscripciones opcionales. |
+| CloudWatch | Registros por siete días, métrica Cambios60s y alarma por umbral. |
+
+La región predeterminada es `us-east-1`. Los nombres fijos `Solicitudes` y `Auditoria` requieren una región donde estén disponibles. No se provisionan servidores, NAT Gateway ni capacidad fija. **El coste cero no se puede garantizar.** PITR, las restauraciones, las solicitudes, el almacenamiento y la telemetría pueden consumir créditos o generar cargos. Revisar la [tarifa de DynamoDB](https://aws.amazon.com/dynamodb/pricing/on-demand/) y la cobertura de la cuenta antes de desplegar.
+
+## Preparación y pruebas locales
+
+Desde la raíz en PowerShell, usar Python 3.12, Node.js para las pruebas de interfaz, AWS CLI v2 y SAM CLI. Para desplegar se necesita una sesión AWS autorizada ya configurada en el equipo. No guardar secretos en Git ni en el navegador.
+
+```powershell
+Set-Location C:\Users\user\Navidad-en-la-nube-de-AWS
+$env:Path = "C:\Program Files\Amazon\AWSSAMCLI\bin;C:\Program Files\Amazon\AWSCLIV2;$env:Path"
+$region = "us-east-1"
+$stack = "navidad-2026"
+$env:AWS_DEFAULT_REGION = $region
+py -3.12 -m venv .venv
+$python = ".\.venv\Scripts\python.exe"
+& $python -m pip install boto3
+& $python -m unittest discover -s tests -v
+node --check frontend/app.js
+node tests/frontend.cjs
+sam validate --lint -t infra/template.yaml --region $region
+sam build -t infra/template.yaml
+```
+
+Las pruebas en [tests](tests/) simulan los clientes AWS y el DOM. El runtime de Lambda proporciona boto3. Las funciones empaquetan el directorio backend para compartir el modelo y la lógica de recuperación.
+
+## Despliegue
+
+Conservar la sesión de PowerShell anterior. Si falta la CLI, instalarla desde la [guía de AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html). Ejecutar solo en la cuenta del reto.
+
+```powershell
+aws --version
+sam deploy --guided --stack-name $stack --region $region --capabilities CAPABILITY_IAM
+```
+
+Revisar el conjunto de cambios, permitir la creación de roles IAM y guardar la configuración local en `samconfig.toml`. El archivo [samconfig.toml.example](samconfig.toml.example) sirve de referencia. Los despliegues posteriores pueden usar `sam build -t infra/template.yaml` y `sam deploy --region $region` con la configuración guardada.
+
+| Parámetro | Inicial | Efecto |
+|---|---|---|
+| Threshold | 5 | Alerta a partir del sexto MODIFY o REMOVE en 60 segundos. |
+| AlertEmail | vacío | Indicar el correo que recibirá alertas y confirmar la suscripción desde el mensaje de SNS. |
+| AutoHeal | false | Si se activa, suscribe Heal al tópico. Puede revertir también cambios legítimos. |
+| ProtectTables | false | Protege las dos tablas contra eliminación. Desactivar antes del desmontaje. |
+| RetainData | false | Conserva tablas y bucket histórico al borrar o reemplazar recursos. Puede dejar costes y nombres ocupados. |
+| ObjectLock | false | Activa retención GOVERNANCE de siete días en versiones nuevas. Usar únicamente si se acepta ese plazo. |
+
+### Publicar la interfaz e invitar a un operador
+
+El script lee los Outputs de CloudFormation y genera `frontend/config.js` con la URL de la API, la región y el ID público del cliente Cognito. El resultado es específico del despliegue. Evitar incorporarlo al siguiente commit. Las demás salidas identifican la distribución, tablas, buckets y grupo de usuarios.
+
+```powershell
+$out = & $python scripts/configure_frontend.py --stack $stack --region $region | ConvertFrom-Json
+if (-not $out.SiteBucket) { throw "No se obtuvieron los outputs" }
+aws s3 sync frontend/ "s3://$($out.SiteBucket)/" --region $region --cache-control "max-age=60"
+$email = Read-Host "Correo del operador del reto"
+aws cognito-idp admin-create-user --region $region --user-pool-id $out.PoolId --username operador --user-attributes "Name=email,Value=$email" --desired-delivery-mediums EMAIL
+Start-Process $out.CloudFrontUrl
+```
+
+Crear el usuario una sola vez. Ingresar con `operador` y la clave temporal que envía Cognito, después elegir una nueva. Al recargar se requiere otro inicio de sesión. Para actualizar el sitio basta repetir la generación y sincronización. La caché puede tardar un minuto. La interfaz es pública, los datos requieren autenticación. Todos los operadores tienen el mismo acceso funcional. No publicar el CSV en el bucket web.
+
+## Guion de recuperación
+
+### 1. Crear la referencia
+
+```powershell
+Get-FileHash data/dataset_navidad_2026.csv -Algorithm SHA256
+& $python scripts/seed_data.py --region $region
+& $python scripts/verify_integrity.py --region $region
+$LASTEXITCODE
+```
+
+SHA-256 del archivo oficial de 80.894 bytes, preservado sin conversiones de finales de línea mediante `.gitattributes`.
+
+```text
+C933C813992E9CC4650756A34D67A44E8C46532D553FF44B80FF8CD0EB3F09A8
+```
+
+La carga valida las 1.000 filas y usa `batch_writer` para los IDs ausentes. Repetirla conserva las ediciones existentes y volvería a insertar los eliminados. **No repetir la carga durante la recuperación**. No editar mientras se carga. Esperar a que Auditoría y recuperación → Verificar muestre 1.000 sanos y cero sin referencia. La captura del Stream es asíncrona.
+
+### 2. Sabotear sin pasar por la API
+
+Solo en la tabla de demostración, sin otros operadores escribiendo. Guardar el valor UTC de `desde` y los IDs impresos.
+
+```powershell
+& $python scripts/simulate_grinch.py --modo ambos --cantidad 10 --semilla 2026 --region $region
+& $python scripts/verify_integrity.py --region $region
+$LASTEXITCODE
+```
+
+Los modos son `modificar`, `eliminar` y `ambos`. La cantidad es el total de IDs distintos. El modo combinado alterna UpdateItem sobre regalo, sin actualizar hash, y DeleteItem. En una tabla recién cargada se esperan 990 iguales, cinco modificados, cinco eliminados y código 1. Esperar los eventos antes de restaurar. Examinar las diferencias, el historial de un ID eliminado, el incidente, el correo y la métrica.
+
+### 3. Recuperar sin reconstrucción manual
+
+- **Individual.** Consultar el ID afectado en Auditoría y recuperación, incluso si ya no aparece en la tabla. Elegir Restaurar última íntegra o desplegar un evento íntegro y elegir Restaurar esta versión.
+- **Masiva.** Introducir la hora local equivalente a `desde` y pulsar Restaurar todo desde… Una forma de calcularla en PowerShell es `([DateTimeOffset](Read-Host "desde UTC")).LocalDateTime.ToString("yyyy-MM-dd HH:mm:ss")`. Confirmar el instante UTC de la ventana. La operación busca el primer MODIFY o REMOVE ordinario de cada ID desde ese segundo y recupera la última imagen íntegra anterior. Revisar las listas restaurados, sin_cambios y fallidos. Si la API agota el tiempo, esperar y repetir el mismo intervalo.
+- **Verificación.** Refrescar el panel y ejecutar de nuevo la comprobación independiente.
+
+```powershell
+& $python scripts/verify_integrity.py --region $region
+$LASTEXITCODE
+```
+
+Objetivo verificable de la demostración, pendiente de obtener en la cuenta AWS.
+
+```json
+{"iguales":1000,"modificados":0,"eliminados":0,"sobrantes":0,"diferencias":{},"ids_eliminados":[],"ids_sobrantes":[]}
+```
+
+La salida esperada es 0. El script coteja los diez campos y el hash calculado a partir del CSV, ignorando el metadato origen. Cualquier diferencia produce código 1. Una edición legítima también puede diferir del CSV aunque pase la verificación histórica. Hacer la demostración CRUD después de recoger la evidencia o revertir esas ediciones. Los scripts aceptan `--help`, `--tabla` y `--region`.
+
+## Contrato HTTP
+
+Enviar `Authorization: Bearer <JWT de Cognito>` y JSON en las escrituras. Las respuestas incluyen 201 al crear, 200 en consultas y operaciones correctas, 207 para recuperación masiva parcial, 400 para validación, 404 si falta el recurso, 409 para conflictos y 422 si no hay imagen íntegra restaurable.
+
+| Ruta | Uso |
+|---|---|
+| GET /solicitudes | Parámetros pagina, limite (1–100), pais, estado y q. Los conteos globales son independientes del filtro. |
+| POST /solicitudes | Los diez campos del CSV. No se admite hash proporcionado por el cliente. |
+| GET, PUT, DELETE /solicitudes/{id} | Consultar, sustituir o borrar. PUT conserva el ID de la ruta. |
+| GET /historial/{id} | Versiones en orden descendente con imágenes y clave S3. |
+| POST /restaurar/{id} | `{}` usa la última íntegra. `{"timestamp":"..."}` admite la clave exacta del historial o un instante ISO con zona para buscar hasta ese segundo. También se acepta version. |
+| POST /restaurar-masivo | Por ejemplo `{"desde":"2026-12-14T16:30:00Z"}`. Incluye el segundo inicial. |
+| GET /integridad | Conteos, diferencias, eliminados e IDs sin referencia íntegra. |
+| GET /incidentes | Últimos veinte cortes de actividad sobre el umbral. |
+
+### Modelo, evidencia y límites
+
+- La única clave de negocio es `id_solicitud`, de NAV-0001 a NAV-9999. El CSV ocupa NAV-0001 a NAV-1000. Edad de 1 a 17 y cantidad de 1 a 3 son enteros. Los demás campos se conservan como texto. La fecha sigue YYYY-MM-DD. Se admiten Pendiente, En preparacion, Listo para envio, Enviado y Entregado.
+- [model.py](backend/model.py) calcula SHA-256 sobre JSON UTF-8 con claves ordenadas, separadores `,` y `:`, sin escapes ASCII obligatorios, excluyendo únicamente hash y origen. El verificador histórico recalcula el contenido actual y contrasta tanto ese resultado como el hash guardado con la última imagen válida del historial.
+- Archive escribe `history/Solicitudes/{id}/{timestamp}-{evento}.json` con If-None-Match y almacena el evento en Auditoria bajo `Solicitudes#<id>` y un timestamp UTC con número de secuencia. Reintentar completa una escritura pendiente sin sobrescribir el objeto. El reloj aproximado del Stream tiene resolución de segundos. Para separar cambios del mismo segundo elegir la versión exacta.
+- La recuperación usa la copia indexada en Auditoria y vuelve a comprobar su hash antes de escribir. S3 aporta una copia independiente para investigación. El versionado conserva revisiones y marcadores de borrado. Por defecto un administrador privilegiado aún podría quitar versiones. Object Lock añade retención de versiones, con excepciones para quien tenga permisos de omisión de GOVERNANCE. La función de limpieza carece de ese permiso.
+- El campo `origen=restauracion` permite auditar recuperaciones sin contarlas como sabotaje. Si el estado ya coincide se omite la escritura. Una condición comprueba los campos leídos para evitar sobrescribir cambios concurrentes. Los INSERT nuevos se conservan en la restauración masiva. Las eliminaciones legítimas también aparecen en el informe de eliminados.
+- SHA-256 detecta el escenario de hash desactualizado. Un atacante capaz de recalcularlo puede producir una imagen aparentemente válida. En ese caso usar una versión anterior conocida, el CSV o PITR. El Stream no ofrece atribución del usuario. Las lecturas paginadas de DynamoDB recorren las tablas, adecuadas para las mil filas del reto. Evitar escrituras simultáneas durante el cotejo. Una interrupción del procesamiento superior a la retención del Stream puede dejar huecos.
+
+## Un paso por delante del Grinch
+
+**Fase 1 · alerta.** Archive registra actividad con una clave por evento en Auditoria, consulta los últimos 60 segundos por tiempo del Stream y publica la métrica `Navidad2026/Cambios60s`. Si supera Threshold guarda un incidente y avisa directamente a SNS. CloudWatch evalúa el máximo de cada minuto con el mismo umbral. La carga inicial y las restauraciones quedan fuera. Una ráfaga puede producir varios cortes y correos conforme llegan lotes. SNS puede repetir entregas.
+
+**Fase 2 · AutoHeal opcional.** Repetir el despliegue guiado con AutoHeal en true, manteniendo los demás parámetros. Repetir el sabotaje y comprobar la recuperación tras la entrega SNS. Heal limita la restauración a los IDs del incidente y al inicio de su ventana. No distingue actividad legítima de un ataque, por lo que conviene apagarlo durante operaciones masivas autorizadas. El tratamiento de incidentes es asíncrono.
+
+## Recuperación completa con PITR
+
+Preferir la restauración por registro para daños identificables. Elegir PITR para daños generalizados, pérdida del historial operativo o dudas sobre su fiabilidad. Elegir un instante disponible después de la carga y anterior al sabotaje. La restauración crea **otra tabla**, puede tardar varios minutos y genera costes. Consultar la [guía de recuperación puntual de DynamoDB](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/pointintimerecovery_restores.html).
+
+```powershell
+aws dynamodb describe-continuous-backups --table-name Solicitudes --region $region
+$instante = Read-Host "Instante UTC recuperable anterior al ataque (ISO 8601 con Z)"
+$destino = "Solicitudes-recuperada-" + (Get-Date -Format yyyyMMddHHmmss)
+aws dynamodb restore-table-to-point-in-time --source-table-name Solicitudes --target-table-name $destino --restore-date-time $instante --region $region
+aws dynamodb wait table-exists --table-name $destino --region $region
+& $python scripts/verify_integrity.py --tabla $destino --region $region
+```
+
+La aplicación sigue apuntando a Solicitudes. Antes de cambiar tráfico, validar la tabla nueva y planificar el cambio de referencias, IAM, PITR y Streams. Esta tabla externa queda fuera del stack. Eliminarla solo al terminar la investigación y tras confirmar su nombre.
+
+## Desmontaje
+
+Detener escrituras y guardar evidencias primero. Con los valores iniciales, la eliminación del stack destruye tablas, cuentas de operadores, logs y objetos del sitio e historial, incluyendo versiones. Desactivar ProtectTables previamente. Con Object Lock esperar a que terminen las retenciones o conservar los datos mediante RetainData. Los artefactos compartidos administrados por SAM y las tablas PITR externas pueden requerir revisión separada.
+
+```powershell
+sam delete --stack-name $stack --region $region
+```
+
+## Evidencias
+
+Usar capturas sin tokens, contraseñas, direcciones personales ni identificadores de cuenta. Registrar hora UTC y commit probado. Completar con resultados reales.
+
+| Prueba | Evidencia que debe pegarse | Resultado observado |
+|---|---|---|
+| Infraestructura | Stack, CloudFront, OAC, PITR, Stream y parámetros | Pendiente |
+| Aplicación | Acceso, filtros, paginación, alta, edición y eliminación | Pendiente |
+| Referencia | SHA-256 del CSV, carga y primer cotejo | Pendiente |
+| Sabotaje directo | desde, IDs, diff y salida 1 | Pendiente |
+| Detección | Evento S3, Auditoria, incidente, SNS y alarma | Pendiente |
+| Recuperación | Versión elegida, intervalo y segundo intento sin escrituras | Pendiente |
+| Integridad final | Panel y salida completa del verificador con código 0 | Pendiente |
+| AutoHeal | Parámetro activo, logs y nuevo cotejo | Pendiente |
+| PITR opcional | Instante, nombre de tabla nueva y verificación | Pendiente |
