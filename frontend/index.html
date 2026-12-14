@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Correo del Polo Norte · 2026</title>
+<link rel="stylesheet" href="styles.css">
+<script defer src="config.js"></script>
+<script defer src="app.js"></script>
+<header><div><small>✦ &nbsp; POLO NORTE &nbsp; / &nbsp; OPERACIONES 2026</small>
+<h1>Correo de Navidad</h1></div><button id="logout" hidden>Salir</button></header>
+<main>
+<p role="status" id="notice"></p>
+<form id="login" class="card">
+<h2>Acceso de operadores</h2>
+<label>Usuario<input id="user" required autocomplete="username"></label>
+<label>Contraseña<input id="password" type="password" required autocomplete="current-password"></label>
+<label hidden id="challenge">Nueva contraseña<input id="newPass" type="password" autocomplete="new-password"></label>
+<button>Ingresar</button>
+</form>
+<div id="workspace" hidden>
+<nav><button id="listTab">Solicitudes</button><button id="auditTab">Auditoría y recuperación</button></nav>
+<section id="listing">
+<div id="counts"></div>
+<div class="card">
+<div class="row"><h2>Solicitudes</h2><button id="add">+ Nueva solicitud</button></div>
+<form id="filters" class="row">
+<input id="term" type="search" aria-label="Buscar" placeholder="Nombre, apellido o ID">
+<select id="country" aria-label="País"></select>
+<select id="state" aria-label="Estado"></select>
+<button>Buscar</button></form>
+<div class="scroll"><table>
+<thead><tr><th>ID<th>Destinatario<th>Edad<th>Ubicación<th>Regalo<th>Fecha<th>Estado<th>Acciones</tr></thead>
+<tbody id="rows"></tbody></table></div>
+<div class="row"><button id="prev">← Anterior</button><span id="page"></span><button id="next">Siguiente →</button></div>
+</div></section>
+<section id="audit" hidden>
+<div class="card"><div class="row"><h2>Integridad del registro</h2><button id="check">Verificar</button></div>
+<strong id="summary"></strong><details><summary>Ver diferencias e IDs</summary><pre id="diff"></pre></details></div>
+<div class="grid">
+<div class="card"><h2>Historial por solicitud</h2>
+<form id="lookup" class="row"><input aria-label="ID" id="lookupId" required pattern="NAV-[0-9]{4}" placeholder="NAV-0001"><button>Consultar</button></form>
+<div id="versions"></div></div>
+<div><div class="card"><h2>Restauración masiva</h2>
+<label>Desde (hora local)<input id="since" type="datetime-local" step="1"></label>
+<button class="red" id="bulk">Restaurar todo desde…</button><pre id="result"></pre></div>
+<div class="card"><h2>Incidentes recientes</h2><div id="incidents"></div></div></div></div>
+</section></div>
+</main>
+<dialog id="editor"><form id="edit"><h2>Solicitud</h2><div class="grid" id="fields"></div>
+<div class="row"><button type="button" id="cancel">Cancelar</button><button>Guardar</button></div>
+<p role="alert" id="formError"></p></form></dialog>
+</html>

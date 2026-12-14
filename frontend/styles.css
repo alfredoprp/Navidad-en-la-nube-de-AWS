@@ -1,0 +1,36 @@
+*{box-sizing:border-box}
+:root{font:16px/1.5 system-ui;color:#163e36;background:#f6f4ec;--pine:#105343;--berry:#ab293a}
+body,h1,h2{margin:0}
+header{background:radial-gradient(circle,#ffffff33 1px,transparent 2px) 0 0/32px 32px,#073e35;color:#fff9e6;padding:32px max(5%,(100% - 1320px)/2);display:flex;align-items:center;justify-content:space-between;border-bottom:5px solid #d4a756}
+small{letter-spacing:2px;color:#f6d493}
+h1,h2{font-family:Georgia,serif}
+h1{font-size:clamp(2rem,5vw,3.2rem)}
+h2{font-size:1.5rem}
+main{width:92%;max-width:1320px;margin:auto;padding-bottom:60px}
+button,select,input{font:inherit;border-radius:8px;border:1px solid #bdd1c7;padding:9px 13px;background:white;color:inherit;max-width:100%}
+button{cursor:pointer;background:var(--pine);color:white;font-weight:600;border:0}
+button:hover{filter:brightness(1.25)}
+button:disabled{opacity:.45;cursor:default}
+.red,#add{background:var(--berry)}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button[aria-pressed=false],td button,#cancel{background:#e8f2ed;color:var(--pine)}
+.card,dialog,#counts div{border:1px solid #e1e4da;background:white;border-radius:16px;padding:20px;margin-top:18px;box-shadow:0 5px 15px #152d2410;color:inherit;min-width:0}
+#login{max-width:400px;margin:6vh auto}
+label:not([hidden]){display:grid;gap:4px;margin:12px 0;font-weight:600}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0}
+#term{flex:1;min-width:180px}
+.grid,#counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#counts{grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}
+#counts strong{display:block;font-size:1.8rem;color:var(--berry)}
+.scroll,pre{overflow:auto;max-height:65vh}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #e0ebe6}
+th{position:sticky;top:0;background:#f0f6f2}
+td:first-child,td:last-child{white-space:nowrap}
+td button{font-size:.82rem;margin:2px;padding:6px}
+dialog{margin:auto;width:620px}
+dialog::backdrop{background:#03251fd9}
+#notice,#formError{color:var(--berry);font-weight:600}
+details{margin-top:14px}
+summary{cursor:pointer}
+@media(max-width:720px){.grid{grid-template-columns:1fr;gap:0}.card{padding:14px}label:not([hidden]){margin:6px 0}}
