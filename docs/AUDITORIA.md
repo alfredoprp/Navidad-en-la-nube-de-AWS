@@ -2,7 +2,19 @@
 
 **Corte del 14 de diciembre de 2026, 16:12 de Ecuador.** Revisión de `827c480` en main y del despliegue de Ohio. Se aplicaron los requisitos facilitados por el equipo. El repositorio no contiene una rúbrica oficial aparte que permita calcular una calificación.
 
-**Dictamen.** La demostración principal tiene evidencia en AWS y la referencia está íntegra. Hay tres casos reproducibles que impiden afirmar cumplimiento total bajo reintentos, eventos fuera de orden y ediciones simultáneas al incidente. Mantener AutoHeal desactivado para la demostración manual y pausar las ediciones mientras se investiga el daño.
+## Seguimiento de las correcciones
+
+El código de la revisión posterior pasó los seis controles de auditoría y las once pruebas unitarias en local. Queda pendiente desplegarlo y repetir la verificación en un entorno AWS autorizado. Los resultados de la auditoría inicial se conservan abajo.
+
+| Caso | Corrección | Comprobación local |
+|---|---|---|
+| A1 | Los cambios tardíos recalculan las ventanas que terminan hasta 59 segundos después. | Seis cambios en orden inverso generan un aviso. Reenviar el lote no lo duplica. |
+| A2 | Cada aviso incluye la última versión del Stream por ID. Heal comprueba la versión y la imagen antes de escribir. | Una edición posterior sobrevive al reintento. Un fallo parcial puede repetirse sin reescribir los registros ya recuperados. |
+| A3 | El CRUD verifica el hash antes de editar y condiciona la escritura a la imagen leída. | El cambio de estado devuelve 409 si el regalo estaba alterado. |
+
+## Resultados de la auditoría inicial
+
+**Dictamen inicial.** La demostración principal tiene evidencia en AWS y la referencia está íntegra. Hay tres casos reproducibles que impiden afirmar cumplimiento total bajo reintentos, eventos fuera de orden y ediciones simultáneas al incidente. Mantener AutoHeal desactivado para la demostración manual y pausar las ediciones mientras se investiga el daño.
 
 ## Evidencia comprobada en esta revisión
 
@@ -24,11 +36,11 @@
 | Modificación y eliminación fuera de la API | Demostrado en AWS | [Operaciones](../evidencias/02-operaciones.json) y [comparación](../evidencias/04-durante.json). 990 iguales, 5 modificados, 5 eliminados, 0 sobrantes. A3 limita la detección si alguien edita después. |
 | Recuperación individual y por versión | Probada en local | Se rechazó la versión inválida, se recuperó una eliminación y se volvió a una versión anterior. [Pruebas](../tests/test_app.py). Falta una evidencia individual de la interfaz nueva en AWS. |
 | Restauración masiva y reintentos | Demostrada con límites | [Diez recuperados](../evidencias/05-restauracion.json), [diez sin cambios al repetir](../evidencias/06-reintento.json) y [1.000 iguales](../evidencias/07-despues.json). Un reintento con nuevas escrituras requiere protección adicional. |
-| Alertas y respuesta automática | Demostradas con límites | [Alarma](../evidencias/08-cloudwatch.json), [publicaciones](../evidencias/09-sns.json), [seis recuperaciones](../evidencias/14-cloudwatch-autoheal.json) y [cotejo](../evidencias/15-integridad-autoheal.json). A1 y A2 siguen abiertos. |
+| Alertas y respuesta automática | Demostradas con límites | [Alarma](../evidencias/08-cloudwatch.json), [publicaciones](../evidencias/09-sns.json), [seis recuperaciones](../evidencias/14-cloudwatch-autoheal.json) y [cotejo](../evidencias/15-integridad-autoheal.json). A1 y A2 se detectaron en la revisión inicial. |
 | Costes y eliminación | Pendiente de verificación operativa | Sin servidores dedicados en la plantilla. [PITR y los respaldos pueden consumir créditos](https://aws.amazon.com/dynamodb/pricing/). No se revisó facturación. Retención, protección y Object Lock desactivados por defecto. [Limpieza](../backend/cleanup/app.py) probada con simulación. Probar sam delete solo en una pila desechable y revisar copias manuales fuera del stack. |
 | Entrega y defensa | Disponible | [README](../README.md), [ensayo](README-ensayo-AWS.md), [guion](guion.md) y [presentación](Santa-Cloud.pdf). La diapositiva de SNS describe el estado durante la primera prueba. Aclarar que el correo se confirmó después. |
 
-## Casos que requieren corrección
+## Casos reproducidos antes de las correcciones
 
 ### A1 · Alta · Una ráfaga puede quedar sin aviso
 

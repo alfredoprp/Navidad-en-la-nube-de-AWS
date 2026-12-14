@@ -52,7 +52,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Espera a que las seis pruebas terminen con **OK**. Después inicia el servidor local.
+Espera a que las once pruebas terminen con **OK**. Después inicia el servidor local.
 
 ```powershell
 .\.venv\Scripts\python.exe tests/recorrido.py

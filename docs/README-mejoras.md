@@ -2,7 +2,7 @@
 
 **Recomendación para el equipo.** Conservar el despliegue actual mientras se prepara la defensa. Primero actualizar las evidencias y ensayar los tres fallos de la [auditoría](AUDITORIA.md) en local. Si hay tiempo para una corrección, empezar por A3. Si se busca una mejora visible de bajo riesgo, mostrar las diferencias que ya devuelve la API.
 
-Este documento recoge propuestas. Ninguna se activa al subir este archivo a GitHub.
+**Actualización.** A1, A2 y A3 ya se corrigieron y probaron en local. La tabla conserva la valoración inicial de las propuestas. Para que los cambios funcionen en AWS falta publicar el backend.
 
 ## 1. Qué conviene hacer y cuándo
 
@@ -97,7 +97,7 @@ node tests/frontend.cjs
 $LASTEXITCODE
 ```
 
-La [auditoría inicial](AUDITORIA.md) registró tres casos pendientes de seis. El último comando devuelve 1 mientras haya hallazgos. Si se corrige solo A3 deben quedar dos casos pendientes, siempre que no aparezcan regresiones. Para cambios visuales repetir también el [recorrido del navegador](README-demostracion.md#3-practicar-el-crud-en-el-navegador).
+La [auditoría inicial](AUDITORIA.md) registró tres casos pendientes de seis. El último comando devuelve 1 mientras haya hallazgos. Con las tres correcciones se esperan seis controles correctos y código 0. Para cambios visuales repetir también el [recorrido del navegador](README-demostracion.md#3-practicar-el-crud-en-el-navegador).
 
 Si cambia el backend o la infraestructura, añadir la validación de SAM.
 

@@ -7,7 +7,7 @@ El Polo Norte recibe solicitudes de regalos. Cada solicitud conserva su ID, la p
 | Quiero… | Dónde hacerlo | Resultado |
 |---|---|---|
 | Ver el trabajo publicado | Paso 1, navegador | Consultar el panel y el historial real |
-| Preparar mi copia | Paso 2, PowerShell | Ejecutar seis pruebas de Python |
+| Preparar mi copia | Paso 2, PowerShell | Ejecutar once pruebas de Python |
 | Crear, buscar, editar y borrar | Paso 3, navegador local | Practicar con datos temporales |
 | Reproducir el sabotaje | Paso 4, terminal local | Recuperar los mismos IDs de las evidencias |
 | Explicarlo al jurado | Paso 5, informes y capturas | Acreditar cada resultado |
@@ -45,7 +45,7 @@ $python = ".\.venv\Scripts\python.exe"
 Get-FileHash .\data\dataset_navidad_2026.csv -Algorithm SHA256
 ```
 
-Espera **6 pruebas y OK**. La huella del archivo oficial debe ser `C933C813992E9CC4650756A34D67A44E8C46532D553FF44B80FF8CD0EB3F09A8`. Si difiere, revisa tu copia antes de comparar resultados. Evita guardar el CSV desde una hoja de cálculo.
+Espera **11 pruebas y OK**. La huella del archivo oficial debe ser `C933C813992E9CC4650756A34D67A44E8C46532D553FF44B80FF8CD0EB3F09A8`. Si difiere, revisa tu copia antes de comparar resultados. Evita guardar el CSV desde una hoja de cálculo.
 
 ## 3. Practicar el CRUD en el navegador
 

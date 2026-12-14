@@ -10,7 +10,7 @@ El equipo del Polo Norte administra cada solicitud de regalo como una fila. La a
 
 **Demostración recomendada.** Cargar el CSV, esperar 1.000 solicitudes sanas, sabotear diez registros, inspeccionar la alerta, restaurar el intervalo y acreditar el resultado con el CSV independiente. Mantener AutoHeal apagado durante la primera demostración para observar el daño.
 
-Consulta la [auditoría del reto](docs/AUDITORIA.md) para revisar las pruebas, los límites de la recuperación y los casos pendientes.
+Consulta la [auditoría del reto](docs/AUDITORIA.md) para revisar las pruebas, los límites de la recuperación y las correcciones verificadas localmente.
 
 El [plan de mejoras](docs/README-mejoras.md) clasifica las propuestas por viabilidad, riesgo y esfuerzo, y explica cómo se publicarían en AWS.
 
@@ -190,6 +190,14 @@ Resultado esperado, obtenido también en el [cotejo del ensayo en AWS](evidencia
 
 La salida esperada es 0. El script coteja los diez campos y el hash calculado a partir del CSV, ignorando el metadato origen. Cualquier diferencia produce código 1. Una edición legítima también puede diferir del CSV aunque pase la verificación histórica. Hacer la demostración CRUD después de recoger la evidencia o revertir esas ediciones. Los scripts aceptan `--help`, `--tabla` y `--region`.
 
+### Protecciones de la revisión posterior a la auditoría
+
+- Una edición de una fila con hash desactualizado devuelve HTTP 409. Consulta el historial y recupera primero la versión correcta. Si otro proceso cambia un campo leído antes de guardar, la escritura condicional también puede devolver 409.
+- Archive reevalúa los cierres de ventana afectados por actividad tardía. Los mensajes de incidente incluyen `versiones`, con la marca exacta del Stream por ID.
+- AutoHeal actúa solo sobre eliminaciones y modificaciones sin integridad que siguen en la versión avisada. Las ediciones íntegras se conservan. Si el aviso carece de versiones completas, se registra una advertencia para revisión manual. Una eliminación legítima también puede activar la recuperación.
+- Si el historial de un lote manual incluye una restauración y luego otra edición, el ID puede quedar en `fallidos` con HTTP 207. Revisa ese ID y elige la versión adecuada en el historial. Si la tabla y el Stream aún difieren, espera a que se actualice el historial.
+- Ejecuta `& $python tests/auditoria_reto.py` para comprobar los seis casos en memoria. Para actualizar AWS sigue el [despliegue](#despliegue) con AutoHeal desactivado mientras se actualizan las funciones. Comprueba los avisos nuevos antes de habilitarlo.
+
 ## Contrato HTTP
 
 Enviar `Authorization: Bearer <JWT de Cognito>` y JSON en las escrituras. Las respuestas incluyen 201 al crear, 200 en consultas y operaciones correctas, 207 para recuperación masiva parcial, 400 para validación, 404 si falta el recurso, 409 para conflictos y 422 si no hay imagen íntegra restaurable.
@@ -218,7 +226,7 @@ Enviar `Authorization: Bearer <JWT de Cognito>` y JSON en las escrituras. Las re
 
 **Fase 1 · alerta.** Archive registra actividad con una clave por evento en Auditoria, consulta los últimos 60 segundos por tiempo del Stream y publica la métrica `Navidad2026/Cambios60s`. Si supera Threshold guarda un incidente y avisa directamente a SNS. CloudWatch evalúa el máximo de cada minuto con el mismo umbral. La carga inicial y las restauraciones quedan fuera. Una ráfaga puede producir varios cortes y correos conforme llegan lotes. SNS puede repetir entregas.
 
-**Fase 2 · AutoHeal opcional.** Repetir el despliegue guiado con AutoHeal en true, manteniendo los demás parámetros. Repetir el sabotaje y comprobar la recuperación tras la entrega SNS. Heal limita la restauración a los IDs del incidente y al inicio de su ventana. No distingue actividad legítima de un ataque, por lo que conviene apagarlo durante operaciones masivas autorizadas. El tratamiento de incidentes es asíncrono.
+**Fase 2 · AutoHeal opcional.** Repetir el despliegue guiado con AutoHeal en true, manteniendo los demás parámetros. Repetir el sabotaje y comprobar la recuperación tras la entrega SNS. Heal limita la restauración a los IDs del incidente y al inicio de su ventana. Las bajas legítimas también cuentan, por lo que conviene apagarlo durante operaciones masivas autorizadas. El tratamiento de incidentes es asíncrono.
 
 ## Recuperación completa con PITR
 
