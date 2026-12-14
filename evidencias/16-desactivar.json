@@ -1,0 +1,12 @@
+{
+  "stack": "navidad-2026",
+  "region": "us-east-2",
+  "operacion_prevista": "Remove",
+  "recursos": [
+    "HealIncidentPermission",
+    "HealIncident",
+    "HealRole",
+    "Heal"
+  ],
+  "hora_utc": "2026-12-14T19:34:30.775310+00:00"
+}

@@ -1,0 +1,114 @@
+{
+  "fuente": "DynamoDB Auditoria",
+  "eventos": [
+    {
+      "entidad_id": "Solicitudes#NAV-0011",
+      "evento": "INSERT",
+      "fecha": "2026-12-14T19:04:19Z",
+      "origen": "cambio"
+    },
+    {
+      "entidad_id": "Solicitudes#NAV-0011",
+      "evento": "MODIFY",
+      "fecha": "2026-12-14T19:32:49Z",
+      "origen": "cambio"
+    },
+    {
+      "entidad_id": "Solicitudes#NAV-0011",
+      "evento": "MODIFY",
+      "fecha": "2026-12-14T19:33:15Z",
+      "origen": "restauracion"
+    },
+    {
+      "entidad_id": "Solicitudes#NAV-0012",
+      "evento": "INSERT",
+      "fecha": "2026-12-14T19:04:19Z",
+      "origen": "cambio"
+    },
+    {
+      "entidad_id": "Solicitudes#NAV-0012",
+      "evento": "REMOVE",
+      "fecha": "2026-12-14T19:32:55Z",
+      "origen": "cambio"
+    },
+    {
+      "entidad_id": "Solicitudes#NAV-0012",
+      "evento": "INSERT",
+      "fecha": "2026-12-14T19:33:15Z",
+      "origen": "restauracion"
+    },
+    {
+      "entidad_id": "Solicitudes#NAV-0013",
+      "evento": "INSERT",
+      "fecha": "2026-12-14T19:04:19Z",
+      "origen": "cambio"
+    },
+    {
+      "entidad_id": "Solicitudes#NAV-0013",
+      "evento": "MODIFY",
+      "fecha": "2026-12-14T19:33:00Z",
+      "origen": "cambio"
+    },
+    {
+      "entidad_id": "Solicitudes#NAV-0013",
+      "evento": "MODIFY",
+      "fecha": "2026-12-14T19:33:15Z",
+      "origen": "restauracion"
+    },
+    {
+      "entidad_id": "Solicitudes#NAV-0014",
+      "evento": "INSERT",
+      "fecha": "2026-12-14T19:04:19Z",
+      "origen": "cambio"
+    },
+    {
+      "entidad_id": "Solicitudes#NAV-0014",
+      "evento": "REMOVE",
+      "fecha": "2026-12-14T19:33:05Z",
+      "origen": "cambio"
+    },
+    {
+      "entidad_id": "Solicitudes#NAV-0014",
+      "evento": "INSERT",
+      "fecha": "2026-12-14T19:33:15Z",
+      "origen": "restauracion"
+    },
+    {
+      "entidad_id": "Solicitudes#NAV-0015",
+      "evento": "INSERT",
+      "fecha": "2026-12-14T19:04:19Z",
+      "origen": "cambio"
+    },
+    {
+      "entidad_id": "Solicitudes#NAV-0015",
+      "evento": "MODIFY",
+      "fecha": "2026-12-14T19:33:09Z",
+      "origen": "cambio"
+    },
+    {
+      "entidad_id": "Solicitudes#NAV-0015",
+      "evento": "MODIFY",
+      "fecha": "2026-12-14T19:33:14Z",
+      "origen": "restauracion"
+    },
+    {
+      "entidad_id": "Solicitudes#NAV-0016",
+      "evento": "INSERT",
+      "fecha": "2026-12-14T19:04:19Z",
+      "origen": "cambio"
+    },
+    {
+      "entidad_id": "Solicitudes#NAV-0016",
+      "evento": "REMOVE",
+      "fecha": "2026-12-14T19:33:13Z",
+      "origen": "cambio"
+    },
+    {
+      "entidad_id": "Solicitudes#NAV-0016",
+      "evento": "INSERT",
+      "fecha": "2026-12-14T19:33:15Z",
+      "origen": "restauracion"
+    }
+  ],
+  "hora_utc": "2026-12-14T19:34:19.540062+00:00"
+}

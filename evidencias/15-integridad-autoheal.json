@@ -1,0 +1,14 @@
+{
+  "tabla": "Solicitudes",
+  "region": "us-east-2",
+  "fuente": "DynamoDB PartiQL SELECT * FROM Solicitudes, resultados de consola cotejados con verify_integrity.compare",
+  "sha256_csv": "c933c813992e9cc4650756a34d67a44e8c46532d553ff44b80ff8cd0eb3f09a8",
+  "iguales": 1000,
+  "modificados": 0,
+  "eliminados": 0,
+  "sobrantes": 0,
+  "diferencias": {},
+  "ids_eliminados": [],
+  "ids_sobrantes": [],
+  "hora_utc": "2026-12-14T19:34:54.053633+00:00"
+}

@@ -1,0 +1,66 @@
+{
+  "fuente": "CloudFormation",
+  "eventos": [
+    [
+      "2026-12-14 14:32:33 UTC-0500",
+      "navidad-2026",
+      "UPDATE_COMPLETE"
+    ],
+    [
+      "2026-12-14 14:32:32 UTC-0500",
+      "navidad-2026",
+      "UPDATE_COMPLETE_CLEANUP_IN_PROGRESS"
+    ],
+    [
+      "2026-12-14 14:32:30 UTC-0500",
+      "HealIncidentPermission",
+      "CREATE_COMPLETE"
+    ],
+    [
+      "2026-12-14 14:32:30 UTC-0500",
+      "HealIncident",
+      "CREATE_COMPLETE"
+    ],
+    [
+      "2026-12-14 14:32:30 UTC-0500",
+      "HealIncidentPermission",
+      "CREATE_IN_PROGRESS"
+    ],
+    [
+      "2026-12-14 14:32:30 UTC-0500",
+      "HealIncident",
+      "CREATE_IN_PROGRESS"
+    ],
+    [
+      "2026-12-14 14:32:29 UTC-0500",
+      "HealIncident",
+      "CREATE_IN_PROGRESS"
+    ],
+    [
+      "2026-12-14 14:32:29 UTC-0500",
+      "HealIncidentPermission",
+      "CREATE_IN_PROGRESS"
+    ],
+    [
+      "2026-12-14 14:32:29 UTC-0500",
+      "Heal",
+      "CREATE_COMPLETE"
+    ],
+    [
+      "2026-12-14 14:32:23 UTC-0500",
+      "Heal",
+      "CREATE_IN_PROGRESS"
+    ],
+    [
+      "2026-12-14 14:32:21 UTC-0500",
+      "Heal",
+      "CREATE_IN_PROGRESS"
+    ],
+    [
+      "2026-12-14 14:32:20 UTC-0500",
+      "HealRole",
+      "CREATE_COMPLETE"
+    ]
+  ],
+  "hora_utc": "2026-12-14T19:32:38.867150+00:00"
+}

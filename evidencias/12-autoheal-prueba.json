@@ -1,0 +1,59 @@
+{
+  "operaciones": [
+    {
+      "id": "NAV-0011",
+      "operacion": "UPDATE",
+      "resultado": [
+        "Completado",
+        "Iniciado el 14/12/2026, 2:32:48 p.m.",
+        "Tiempo transcurrido 732ms"
+      ]
+    },
+    {
+      "id": "NAV-0012",
+      "operacion": "DELETE",
+      "resultado": [
+        "Completado",
+        "Iniciado el 14/12/2026, 2:32:53 p.m.",
+        "Tiempo transcurrido 2033ms"
+      ]
+    },
+    {
+      "id": "NAV-0013",
+      "operacion": "UPDATE",
+      "resultado": [
+        "Completado",
+        "Iniciado el 14/12/2026, 2:33:00 p.m.",
+        "Tiempo transcurrido 140ms"
+      ]
+    },
+    {
+      "id": "NAV-0014",
+      "operacion": "DELETE",
+      "resultado": [
+        "Completado",
+        "Iniciado el 14/12/2026, 2:33:05 p.m.",
+        "Tiempo transcurrido 143ms"
+      ]
+    },
+    {
+      "id": "NAV-0015",
+      "operacion": "UPDATE",
+      "resultado": [
+        "Completado",
+        "Iniciado el 14/12/2026, 2:33:09 p.m.",
+        "Tiempo transcurrido 136ms"
+      ]
+    },
+    {
+      "id": "NAV-0016",
+      "operacion": "DELETE",
+      "resultado": [
+        "Completado",
+        "Iniciado el 14/12/2026, 2:33:13 p.m.",
+        "Tiempo transcurrido 132ms"
+      ]
+    }
+  ],
+  "hora_utc": "2026-12-14T19:33:13.523116+00:00"
+}

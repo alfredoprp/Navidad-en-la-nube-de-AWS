@@ -1,0 +1,6 @@
+{
+  "fuente": "CloudWatch Logs",
+  "funcion": "Heal",
+  "mensaje": "[INFO] 2026-12-14T19:33:15.184Z 556c70ae-26ed-4485-b8c3-f58a7c843f76 AutoHeal: 6 restaurados, 0 sin cambios, 0 fallidos",
+  "hora_utc": "2026-12-14T19:35:48.478680+00:00"
+}

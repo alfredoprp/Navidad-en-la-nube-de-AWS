@@ -228,6 +228,14 @@ Stack `navidad-2026`, Ohio (`us-east-2`), base de código `4c70cae`. AutoHeal es
 - [Auditoria y SNS](evidencias/09-sns.json) registraron cinco publicaciones correspondientes a los conteos de 6 a 10 de la misma ráfaga. El correo figuraba pendiente de confirmación. Las publicaciones no prueban la recepción por email.
 - [S3](evidencias/10-historial-s3.json) conserva tres eventos para NAV-0002. El INSERT inicial, el REMOVE de las 19:20:41 UTC y el INSERT de las 19:22:08 UTC coinciden con el historial de recuperación.
 
+### AutoHeal en AWS · 14 de diciembre de 2026
+
+En Ohio se volvió a proporcionar a CloudFormation la plantilla original empaquetada por SAM. Al actualizar el stack con la plantilla existente ya procesada, la vista previa había mostrado cero cambios. Con la original se revisaron [cuatro altas](evidencias/11-activar.json) y se verificó la [activación](evidencias/11-activado.json) a las 14:32:33 de Ecuador.
+
+1. Se ejecutaron [tres modificaciones y tres eliminaciones](evidencias/12-autoheal-prueba.json) directamente en DynamoDB sobre NAV-0011 a NAV-0016. El [panel](evidencias/13-panel-autoheal.json) registró el sexto cambio a las 19:33:13 UTC.
+2. Sin pulsar Restaurar, el [historial de las seis solicitudes](evidencias/14-historial-autoheal.json) registró tres MODIFY y tres INSERT con origen restauracion entre las 19:33:14 y las 19:33:15 UTC. [CloudWatch Logs](evidencias/14-cloudwatch-autoheal.json) confirmó seis restaurados, cero sin cambios y cero fallidos. Los tiempos corresponden a esta prueba.
+3. El [cotejo independiente con el CSV](evidencias/15-integridad-autoheal.json) confirmó 1.000 iguales y cero diferencias. Se revisó la [retirada de los cuatro recursos temporales](evidencias/16-desactivar.json). El [stack finalizó la actualización](evidencias/16-desactivado.json) a las 14:34:58 de Ecuador. AutoHeal quedó en false y Threshold en 5.
+
 ### Evidencias complementarias
 
 | Prueba | Evidencia por incorporar |
