@@ -24,7 +24,7 @@ Elegimos un instante cuatro segundos anterior al primer cambio. Restauramos diez
 
 ## 6 · Un paso por delante  /  40 segundos
 
-Al superar cinco cambios en 60 segundos registramos un incidente y publicamos en SNS. [CloudWatch registró la alarma](../evidencias/08-cloudwatch.jpg). El correo sigue pendiente de confirmación. En otro ensayo activamos AutoHeal y provocamos tres modificaciones y tres eliminaciones. Los [registros de ejecución](../evidencias/14-cloudwatch-autoheal.json) muestran la recuperación en unos dos segundos desde el sexto cambio. Es una medición puntual. [Comprobamos las mil filas](../evidencias/15-integridad-autoheal.json) y desactivamos AutoHeal.
+Al superar cinco cambios en 60 segundos registramos un incidente y publicamos en SNS. [CloudWatch registró la alarma](../evidencias/08-cloudwatch.jpg). Después confirmamos la suscripción y recibimos un correo de prueba enviado manualmente por SNS. En otro ensayo activamos AutoHeal y provocamos tres modificaciones y tres eliminaciones. Los [registros de ejecución](../evidencias/14-cloudwatch-autoheal.json) muestran la recuperación en unos dos segundos desde el sexto cambio. Es una medición puntual. [Comprobamos las mil filas](../evidencias/15-integridad-autoheal.json) y desactivamos AutoHeal.
 
 ## 7 · Decisiones y límites  /  35 segundos
 

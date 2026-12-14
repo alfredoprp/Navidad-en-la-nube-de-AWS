@@ -72,6 +72,8 @@ node --check frontend/app.js
 node tests/frontend.cjs
 ```
 
+Para practicar los dos sabotajes con las 1.000 solicitudes, sigue el [recorrido del reto con resultados esperados](README-demostracion.md). Puedes ejecutar los tres ejemplos en memoria sin acceder a AWS.
+
 ## 4. Actualiza tu copia y coordina los cambios
 
 Antes de trabajar, vuelve a la carpeta del proyecto y revisa el estado.

@@ -2,6 +2,8 @@
 
 **¿Es tu primera vez en el proyecto?** Sigue la [guía para revisar y probar Santa Cloud desde otra computadora](docs/README-companera.md). Incluye el acceso a GitHub y una prueba local sin cuenta de AWS.
 
+**[Reproducir el reto paso a paso](docs/README-demostracion.md)** · Prueba el CRUD en el navegador y repite el sabotaje, la restauración y AutoHeal con 1.000 solicitudes en memoria.
+
 El equipo del Polo Norte administra cada solicitud de regalo como una fila. La aplicación permite buscar por ID, nombre o apellido, filtrar por país y estado, editar, eliminar y recuperar solicitudes. El historial proviene de DynamoDB Streams, por lo que también observa cambios hechos desde la consola o la CLI.
 
 **Demostración recomendada.** Cargar el CSV, esperar 1.000 solicitudes sanas, sabotear diez registros, inspeccionar la alerta, restaurar el intervalo y acreditar el resultado con el CSV independiente. Mantener AutoHeal apagado durante la primera demostración para observar el daño.
@@ -68,12 +70,12 @@ La región predeterminada de los scripts es `us-east-1`. El stack del reto se de
 Desde la raíz en PowerShell, usar Python 3.12, Node.js para las pruebas de interfaz, AWS CLI v2 y SAM CLI. Para desplegar se necesita una sesión AWS autorizada ya configurada en el equipo. No guardar secretos en Git ni en el navegador.
 
 ```powershell
-Set-Location C:\Users\user\Navidad-en-la-nube-de-AWS
+Set-Location "$HOME\Navidad-en-la-nube-de-AWS"
 $env:Path = "C:\Program Files\Amazon\AWSSAMCLI\bin;C:\Program Files\Amazon\AWSCLIV2;$env:Path"
 $region = "us-east-2"  # Región del stack del reto en Ohio
 $stack = "navidad-2026"
 $env:AWS_DEFAULT_REGION = $region
-py -3.12 -m venv .venv
+python -m venv .venv
 $python = ".\.venv\Scripts\python.exe"
 & $python -m pip install "boto3[crt]"
 & $python -m unittest discover -s tests -v
@@ -174,7 +176,7 @@ Los modos son `modificar`, `eliminar` y `ambos`. La cantidad es el total de IDs 
 $LASTEXITCODE
 ```
 
-Objetivo verificable de la demostración, pendiente de obtener en la cuenta AWS.
+Resultado esperado, obtenido también en el [cotejo del ensayo en AWS](evidencias/07-despues.json).
 
 ```json
 {"iguales":1000,"modificados":0,"eliminados":0,"sobrantes":0,"diferencias":{},"ids_eliminados":[],"ids_sobrantes":[]}
@@ -255,7 +257,7 @@ Stack `navidad-2026`, Ohio (`us-east-2`), base de código `4c70cae`. AutoHeal es
 ### Detección y trazabilidad en AWS
 
 - [CloudWatch](evidencias/08-cloudwatch.json) registró la transición de OK a ALARM a las 19:21:20 UTC. El máximo del primer minuto fue 6, superior al umbral de 5. La [captura del historial](evidencias/08-cloudwatch.jpg) muestra el cambio de estado.
-- [Auditoria y SNS](evidencias/09-sns.json) registraron cinco publicaciones correspondientes a los conteos de 6 a 10 de la misma ráfaga. El correo figuraba pendiente de confirmación. Las publicaciones no prueban la recepción por email.
+- [Auditoria y SNS](evidencias/09-sns.json) registraron cinco publicaciones correspondientes a los conteos de 6 a 10 de la misma ráfaga. En ese ensayo la suscripción aún estaba pendiente. Después se confirmó y el equipo verificó la recepción de un mensaje manual de prueba de SNS.
 - [S3](evidencias/10-historial-s3.json) conserva tres eventos para NAV-0002. El INSERT inicial, el REMOVE de las 19:20:41 UTC y el INSERT de las 19:22:08 UTC coinciden con el historial de recuperación.
 
 ### AutoHeal en AWS · 14 de diciembre de 2026
