@@ -196,6 +196,30 @@ Resources:
             ApiId: !Ref Api
             Method: DELETE
             Path: /solicitudes/{id}
+  Archive:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: stream.app.handler
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:DescribeStream, dynamodb:GetRecords, dynamodb:GetShardIterator, dynamodb:ListStreams]
+              Resource: !GetAtt Solicitudes.StreamArn
+            - Effect: Allow
+              Action: [s3:PutObject]
+              Resource: !Sub '${History.Arn}/history/Solicitudes/*'
+            - Effect: Allow
+              Action: [dynamodb:PutItem]
+              Resource: !GetAtt Auditoria.Arn
+      Timeout: 120
+      Events:
+        Changes:
+          Type: DynamoDB
+          Properties:
+            Stream: !GetAtt Solicitudes.StreamArn
+            StartingPosition: TRIM_HORIZON
+            BatchSize: 50
+            BisectBatchOnFunctionError: true
 Outputs:
   ApiUrl:
     Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}'
