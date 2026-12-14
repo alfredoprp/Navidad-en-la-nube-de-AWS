@@ -1,0 +1,50 @@
+{
+  "alarmName": "navidad-2026-BurstAlarm-hR4IpZrrUPu7",
+  "alarmType": "MetricAlarm",
+  "timestamp": "2026-12-14T19:21:20.995Z",
+  "historyItemType": "StateUpdate",
+  "historySummary": "Alarm updated from OK to ALARM",
+  "historyData": {
+    "version": "1.0",
+    "oldState": {
+      "stateValue": "OK",
+      "stateReason": "Threshold Crossed: no datapoints were received for 1 period and 1 missing datapoint was treated as [NonBreaching].",
+      "stateReasonData": {
+        "version": "1.0",
+        "queryDate": "2026-12-14T18:19:20.994+0000",
+        "statistic": "Maximum",
+        "period": 60,
+        "recentDatapoints": [],
+        "threshold": 5,
+        "evaluatedDatapoints": [
+          {
+            "timestamp": "2026-12-14T18:18:00.000+0000"
+          }
+        ]
+      }
+    },
+    "newState": {
+      "stateValue": "ALARM",
+      "stateReason": "Threshold Crossed: 1 datapoint [6.0 (14/12/26 19:20:00)] was greater than the threshold (5.0).",
+      "stateReasonData": {
+        "version": "1.0",
+        "queryDate": "2026-12-14T19:21:20.994+0000",
+        "startDate": "2026-12-14T19:20:00.000+0000",
+        "statistic": "Maximum",
+        "period": 60,
+        "recentDatapoints": [
+          6
+        ],
+        "threshold": 5,
+        "evaluatedDatapoints": [
+          {
+            "timestamp": "2026-12-14T19:20:00.000+0000",
+            "sampleCount": 6,
+            "value": 6
+          }
+        ]
+      }
+    }
+  },
+  "hora_utc": "2026-12-14T19:26:40.860906+00:00"
+}

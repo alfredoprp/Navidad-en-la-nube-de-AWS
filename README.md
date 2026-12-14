@@ -222,11 +222,17 @@ Stack `navidad-2026`, Ohio (`us-east-2`), base de código `4c70cae`. AutoHeal es
 3. **Recuperación.** Se pulsó Restaurar todo desde… con el instante `2026-12-14T19:20:32Z`. La [captura de recuperación](evidencias/05-restauracion.jpg) muestra el borrado y la reinserción de NAV-0002. El [resultado](evidencias/05-restauracion.json) contiene los diez IDs restaurados y cero fallidos. Al [repetir la operación](evidencias/06-reintento.json), los diez quedaron sin cambios.
 4. **Cotejo.** En cada etapa se leyeron todas las páginas de `SELECT * FROM Solicitudes` en la consola de DynamoDB. Se convirtieron edad y cantidad a enteros y se aplicó la función `compare` de [verify_integrity.py](scripts/verify_integrity.py) a los campos y hashes frente al CSV oficial. Los informes proceden de esa comparación, sin ejecutar la CLI del verificador con credenciales locales.
 
+### Detección y trazabilidad en AWS
+
+- [CloudWatch](evidencias/08-cloudwatch.json) registró la transición de OK a ALARM a las 19:21:20 UTC. El máximo del primer minuto fue 6, superior al umbral de 5. La [captura del historial](evidencias/08-cloudwatch.jpg) muestra el cambio de estado.
+- [Auditoria y SNS](evidencias/09-sns.json) registraron cinco publicaciones correspondientes a los conteos de 6 a 10 de la misma ráfaga. El correo figuraba pendiente de confirmación. Las publicaciones no prueban la recepción por email.
+- [S3](evidencias/10-historial-s3.json) conserva tres eventos para NAV-0002. El INSERT inicial, el REMOVE de las 19:20:41 UTC y el INSERT de las 19:22:08 UTC coinciden con el historial de recuperación.
+
 ### Evidencias complementarias
 
 | Prueba | Evidencia por incorporar |
 |---|---|
 | Arquitectura | Captura del stack, OAC, Stream y PITR |
-| Avisos | Correo SNS tras confirmar la suscripción y estado de la alarma CloudWatch |
+| Avisos | Correo SNS si se confirma la suscripción |
 | AutoHeal opcional | Parámetro activo, registros y nuevo cotejo |
 | PITR opcional | Instante, tabla nueva y verificación |

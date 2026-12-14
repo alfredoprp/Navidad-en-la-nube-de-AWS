@@ -1,0 +1,10 @@
+{
+  "fuente": "Consola Amazon S3, listado de objetos del historial",
+  "region": "us-east-2",
+  "objetos": [
+    "history/Solicitudes/NAV-0002/2026-12-14T19:04:19Z#0000000000000000150100002694810282112193-INSERT.json",
+    "history/Solicitudes/NAV-0002/2026-12-14T19:20:41Z#0000000000000000230600002471639861363001-REMOVE.json",
+    "history/Solicitudes/NAV-0002/2026-12-14T19:22:08Z#0000000000000000235400001870711219059169-INSERT.json"
+  ],
+  "hora_utc": "2026-12-14T19:27:11.834601+00:00"
+}
