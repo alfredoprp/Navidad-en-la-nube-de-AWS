@@ -220,6 +220,56 @@ Resources:
             StartingPosition: TRIM_HORIZON
             BatchSize: 50
             BisectBatchOnFunctionError: true
+  Reports:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: reports.app.handler
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:Scan, dynamodb:Query]
+              Resource: !GetAtt Auditoria.Arn
+            - Effect: Allow
+              Action: [dynamodb:Scan]
+              Resource: !GetAtt Solicitudes.Arn
+      Events:
+        Route0:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: GET
+            Path: /historial/{id}
+        Route1:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: GET
+            Path: /integridad
+  Recovery:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: recovery.app.handler
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:Scan, dynamodb:Query]
+              Resource: !GetAtt Auditoria.Arn
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem]
+              Resource: !GetAtt Solicitudes.Arn
+      Events:
+        Route0:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: POST
+            Path: /restaurar/{id}
+        Route1:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: POST
+            Path: /restaurar-masivo
 Outputs:
   ApiUrl:
     Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}'
