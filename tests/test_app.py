@@ -24,6 +24,7 @@ with patch.dict(os.environ, TABLE="Solicitudes", AUDIT="Auditoria", HISTORY="his
     from reports import app as reports
     from recovery import app as recovery
     from heal import app as heal
+    from cleanup import app as cleanup
 
 
 def request(module, route, key=None, data=None, query=None, status=200):
@@ -159,3 +160,23 @@ class Christmas(unittest.TestCase):
         report = compare(self.rows, table)
         self.assertEqual([report[k] for k in ("iguales", "modificados", "eliminados", "sobrantes")],
                          [998, 1, 1, 1])
+
+    def test_stack_cleanup(self):
+        storage = self.enterContext(patch.object(cleanup, "s3"))
+        self.enterContext(patch.object(cleanup.urllib.request, "urlopen"))
+        self.enterContext(patch.dict(os.environ, SITE="sitio"))
+        event = dict(StackId="stack", RequestId="request", LogicalResourceId="cleanup",
+                     RequestType="Create", ResponseURL="https://example.invalid",
+                     ResourceProperties={"Preserve": "true"})
+        cleanup.handler(event, MagicMock(log_stream_name="test"))
+        storage.list_object_versions.assert_not_called()
+        event["RequestType"] = "Delete"
+        storage.delete_objects.return_value = {}
+        storage.list_object_versions.side_effect = [
+            {"Versions": [{"Key": "index.html", "VersionId": "null"}]}, {}, {},
+            {"DeleteMarkers": [{"Key": "history/x", "VersionId": "marker"}]}, {}]
+        cleanup.handler(event, MagicMock(log_stream_name="test"))
+        self.assertEqual(storage.delete_objects.call_count, 1)
+        event["ResourceProperties"]["Preserve"] = "false"
+        cleanup.handler(event, MagicMock(log_stream_name="test"))
+        self.assertEqual(storage.delete_objects.call_args.kwargs["Bucket"], "historial")

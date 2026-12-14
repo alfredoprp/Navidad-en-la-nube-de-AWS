@@ -177,15 +177,31 @@ Resources:
             JwtConfiguration:
               issuer: !GetAtt Users.ProviderURL
               audience: [!Ref Client]
+  CrudRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: CrudAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt FunctionLogs.Arn
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:DeleteItem, dynamodb:Scan]
+                Resource: !GetAtt Solicitudes.Arn
   Crud:
     Type: AWS::Serverless::Function
     Properties:
       Handler: crud.app.handler
-      Policies:
-        - Statement:
-            - Effect: Allow
-              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:DeleteItem, dynamodb:Scan]
-              Resource: !GetAtt Solicitudes.Arn
+      Role: !GetAtt CrudRole.Arn
       Events:
         Route0:
           Type: HttpApi
@@ -272,7 +288,45 @@ Resources:
                 Condition:
                   StringEquals:
                     cloudwatch:namespace: Navidad2026
+  ClearBucketsRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ClearBucketsAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt FunctionLogs.Arn
+              - Effect: Allow
+                Action: s3:ListBucketVersions
+                Resource: [!GetAtt Site.Arn, !GetAtt History.Arn]
+              - Effect: Allow
+                Action: [s3:DeleteObject, s3:DeleteObjectVersion]
+                Resource: [!Sub '${Site.Arn}/*', !Sub '${History.Arn}/*']
+  ClearBuckets:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: cleanup.app.handler
+      Timeout: 300
+      Environment:
+        Variables:
+          SITE: !Ref Site
+      Role: !GetAtt ClearBucketsRole.Arn
+  Cleanup:
+    Type: Custom::EmptyBuckets
+    Properties:
+      ServiceToken: !GetAtt ClearBuckets.Arn
+      Preserve: !Ref RetainData
   Archive:
+    DependsOn: Cleanup
     Type: AWS::Serverless::Function
     Properties:
       Handler: stream.app.handler
@@ -290,18 +344,34 @@ Resources:
             StartingPosition: TRIM_HORIZON
             BatchSize: 50
             BisectBatchOnFunctionError: true
+  ReportsRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ReportsAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt FunctionLogs.Arn
+              - Effect: Allow
+                Action: [dynamodb:Scan, dynamodb:Query]
+                Resource: !GetAtt Auditoria.Arn
+              - Effect: Allow
+                Action: [dynamodb:Scan]
+                Resource: !GetAtt Solicitudes.Arn
   Reports:
     Type: AWS::Serverless::Function
     Properties:
       Handler: reports.app.handler
-      Policies:
-        - Statement:
-            - Effect: Allow
-              Action: [dynamodb:Scan, dynamodb:Query]
-              Resource: !GetAtt Auditoria.Arn
-            - Effect: Allow
-              Action: [dynamodb:Scan]
-              Resource: !GetAtt Solicitudes.Arn
+      Role: !GetAtt ReportsRole.Arn
       Events:
         Route0:
           Type: HttpApi
@@ -321,18 +391,34 @@ Resources:
             ApiId: !Ref Api
             Method: GET
             Path: /incidentes
+  RecoveryRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: RecoveryAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt FunctionLogs.Arn
+              - Effect: Allow
+                Action: [dynamodb:Scan, dynamodb:Query]
+                Resource: !GetAtt Auditoria.Arn
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem]
+                Resource: !GetAtt Solicitudes.Arn
   Recovery:
     Type: AWS::Serverless::Function
     Properties:
       Handler: recovery.app.handler
-      Policies:
-        - Statement:
-            - Effect: Allow
-              Action: [dynamodb:Scan, dynamodb:Query]
-              Resource: !GetAtt Auditoria.Arn
-            - Effect: Allow
-              Action: [dynamodb:GetItem, dynamodb:PutItem]
-              Resource: !GetAtt Solicitudes.Arn
+      Role: !GetAtt RecoveryRole.Arn
       Events:
         Route0:
           Type: HttpApi
@@ -346,20 +432,37 @@ Resources:
             ApiId: !Ref Api
             Method: POST
             Path: /restaurar-masivo
+  HealRole:
+    Condition: HealEnabled
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: HealAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt FunctionLogs.Arn
+              - Effect: Allow
+                Action: dynamodb:Scan
+                Resource: !GetAtt Auditoria.Arn
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem]
+                Resource: !GetAtt Solicitudes.Arn
   Heal:
     Condition: HealEnabled
     Type: AWS::Serverless::Function
     Properties:
       Handler: heal.app.handler
-      Policies:
-        - Statement:
-            - Effect: Allow
-              Action: [dynamodb:Scan, dynamodb:Query]
-              Resource: !GetAtt Auditoria.Arn
-            - Effect: Allow
-              Action: [dynamodb:GetItem, dynamodb:PutItem]
-              Resource: !GetAtt Solicitudes.Arn
       Timeout: 180
+      Role: !GetAtt HealRole.Arn
       Events:
         Incident:
           Type: SNS
