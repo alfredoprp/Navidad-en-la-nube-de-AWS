@@ -4,6 +4,12 @@ El equipo del Polo Norte administra cada solicitud de regalo como una fila. La a
 
 **Demostración recomendada.** Cargar el CSV, esperar 1.000 solicitudes sanas, sabotear diez registros, inspeccionar la alerta, restaurar el intervalo y acreditar el resultado con el CSV independiente. Mantener AutoHeal apagado durante la primera demostración para observar el daño.
 
+## Defensa ante el jurado
+
+[Presentación en PDF](docs/Santa-Cloud.pdf) · [Diapositivas en HTML](docs/defensa.html) · [Guion de cuatro minutos](docs/guion.md)
+
+[Abrir Santa Cloud](https://d3o0y8bfj082kg.cloudfront.net/) requiere una cuenta de operador para acceder al panel. El stack del reto está en Ohio (`us-east-2`). CloudFront sirve los cinco archivos de la interfaz nueva. La prueba completa de esa interfaz se hizo con servicios simulados.
+
 ## Santa Cloud · Centro de operaciones
 
 ![Acceso de operadores de Santa Cloud](docs/vistas/acceso.jpg)

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Santa Cloud · Defensa técnica · MEGATHLON 2026</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+:root{--night:#083842;--ink:#0b3740;--sea:#006d63;--red:#bc3144;--sun:#ffce81;--paper:#f7faf7}
+body{margin:0;background:#09262d;color:var(--ink);font-family:"Segoe UI",Arial,sans-serif}
+@media screen{body{overflow:hidden}}
+main{position:absolute;top:50%;left:50%;width:1280px;transform-origin:0 0}
+section{position:relative;isolation:isolate;width:1280px;height:720px;padding:55px 68px;background:var(--paper);overflow:hidden}
+section:not(.current){display:none}
+.night{color:white;background:var(--night)}
+header,footer,.between{display:flex;align-items:center;justify-content:space-between}
+header{font-weight:750;text-transform:uppercase;letter-spacing:3px;font-size:16px;color:var(--sea)}
+header b{color:var(--red)}
+footer{position:absolute;bottom:30px;left:68px;right:68px;color:#48636a;border-top:1px solid #c6d7d5;padding-top:12px;font-size:16px}
+.night header,.night header b,.night .mark{color:var(--sun)}
+.night footer{color:#b4d4d4;border-color:#467079}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font-family:Georgia,serif;letter-spacing:-.035em;line-height:1.07;font-weight:400}
+h1{font-size:107px;margin:118px 0 28px}
+h2{font-size:57px;margin:34px 0 35px}
+h3{font-size:27px;letter-spacing:-.025em}
+p{font-size:25px;line-height:1.4;color:#36575d}
+.night p{color:#cee4e5}
+.mark{color:var(--sea);font-weight:700}
+.cover{background:#093742}
+.cover:before{content:"";position:absolute;inset:0;background:url('../frontend/village.svg') no-repeat right -185px bottom/1110px auto;mask-image:linear-gradient(90deg,transparent 30%,black 65%);z-index:-1}
+.cover p{width:540px;font-size:30px}
+.cover .label{margin-top:64px;display:inline-block;color:var(--sun);font-size:20px;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:45px;align-items:center}
+figure{width:100%;height:415px;overflow:hidden;border:1px solid #c6d7d5;border-radius:18px;background:white;box-shadow:0 14px 30px #0b354312}
+figure img{width:100%;display:block}
+.memo{padding-right:8px}
+.memo p{font-size:22px;margin:6px 0 23px}
+.memo h3{font-size:25px;line-height:1.3}
+.memo h3:last-of-type+p{margin-bottom:0}
+.green{color:var(--sea)}
+.red{color:var(--red)}
+.diagram{width:100%;height:324px;font-size:22px;text-anchor:middle}
+.diagram rect{fill:#10505b;stroke:#58858a;stroke-width:1.4}
+.diagram text{fill:white;font-weight:650}
+.diagram .sub{fill:#c7e5e6;font-weight:400;font-size:18px}
+.diagram .line{stroke:#faca87;stroke-width:2.5;fill:none;marker-end:url(#arrow)}
+.diagram .cold{fill:#075e5d}
+.diagram .focus{fill:#f9cc88;stroke:none}
+.diagram .dark{fill:#073740}
+.note{font-size:22px;padding:10px 0}
+.cards{display:flex;gap:42px;border-top:1px solid #abc3bf;margin-top:25px;padding-top:18px}
+.cards article{flex:1}
+.cards p{font-size:22px;margin-top:8px}
+.number{font-family:Georgia,serif;font-size:110px;letter-spacing:-.045em;line-height:1}
+.stat{display:flex;align-items:center;gap:22px;margin-bottom:25px}
+.stat span:last-child{font-size:25px;font-weight:600}
+.stats{display:grid;grid-template-columns:1.12fr 1fr;gap:52px}
+.proof{background:#e6f0ee;border-radius:16px;padding:18px 28px;margin-top:20px;font:21px/1.55 Consolas,monospace;color:#12564e}
+.chart{width:100%;border-collapse:collapse;font-size:25px;font-variant-numeric:tabular-nums}
+.chart th,.chart td{text-align:right;padding:14px 16px;border-bottom:1px solid #c7dad5}
+.chart th{font-size:20px;color:#45656c}
+.chart tr>*:first-child{text-align:left}
+.chart tbody tr:last-child{background:#d9f1e8;color:var(--sea);font-weight:700}
+.track{display:grid;grid-template-columns:1fr 1fr 1fr;gap:45px;margin:32px 0 22px;border-top:2px solid #58858a}
+.track article{position:relative;padding-top:32px}
+.track article:before{content:"";width:18px;height:18px;position:absolute;top:-10px;left:0;background:var(--sun);border-radius:100%}
+.track time{font-size:32px;color:var(--sun);font-weight:650}
+.track p{font-size:22px;margin-top:12px}
+.night .proof{background:#114e56;color:#fff0ce}
+nav{position:fixed;bottom:5px;right:50%;transform:translateX(50%);opacity:.25}
+nav:hover,nav:focus-within{opacity:1}
+button{font-size:21px;background:white;color:#073740;border:0;border-radius:50%;height:30px;width:30px;cursor:pointer}
+@page{size:1280px 720px;margin:0}
+@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}main{position:static;transform:none!important}section,section:not(.current){display:block;break-after:page}section:last-child{break-after:auto}nav{display:none}}
+</style></head><body>
+<main><section class="night cover current"><header><span>MEGATHLON 2026</span><b>Reto Cloud</b></header><h1>Santa Cloud</h1><p>Cómo recuperamos las solicitudes del Polo Norte después de un sabotaje en DynamoDB.</p><div class="label">1.000 solicitudes verificadas &nbsp; · &nbsp; 14 dic 2026</div></section>
+<section class=" "><header><span>01 &nbsp; / &nbsp; Aplicación</span><b>Vista previa local</b></header><h2>Una solicitud acompaña a cada regalo</h2>
+<div class="two"><div class="memo">
+<h3>1.000 solicitudes en 12 países</h3><p>La fila original reúne destinatario, regalo, cantidad y estado bajo un único ID.</p>
+<h3>Trabajo del operador</h3><p>Busca por nombre, apellido o ID. Filtra por país y estado para priorizar las entregas.</p>
+<h3>Acceso y edición</h3><p>Cognito autentica al operador. La API valida la solicitud y calcula su hash al guardarla.</p></div>
+<figure><img src="vistas/panel.jpg" alt="Vista previa con filtros y distribución por estado"></figure></div><footer><span>Interfaz probada en Chrome con servicios simulados · evidencias/17-recorrido-local.jpg</span><span>Santa Cloud &nbsp; / &nbsp; 02</span></footer></section>
+<section class="night "><header><span>02 &nbsp; / &nbsp; Arquitectura</span><b>AWS SAM &nbsp; · &nbsp; Ohio</b></header><h2>El Stream registra los cambios directos</h2><svg class="diagram" viewBox="0 0 1144 342" role="img" aria-label="Flujo de solicitudes y restauración en AWS">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#faca87"/></marker></defs>
+<g transform="translate(0 2)"><rect width="245" height="84" rx="13" class=""/><text x="122.5" y="35" class="">CloudFront y S3</text><text x="122.5" y="61" class="sub ">Origen privado con OAC</text></g>
+<g transform="translate(296 2)"><rect width="245" height="84" rx="13" class=""/><text x="122.5" y="35" class="">Navegador</text><text x="122.5" y="61" class="sub ">Ingreso con Cognito</text></g>
+<g transform="translate(592 2)"><rect width="245" height="84" rx="13" class=""/><text x="122.5" y="35" class="">API Gateway</text><text x="122.5" y="61" class="sub ">JWT y Lambda CRUD</text></g>
+<g transform="translate(888 2)"><rect width="254" height="84" rx="13" class="focus"/><text x="127" y="35" class="dark">Solicitudes</text><text x="127" y="61" class="sub dark">DynamoDB · PITR</text></g>
+<g transform="translate(888 135)"><rect width="254" height="84" rx="13" class=""/><text x="127" y="35" class="">DynamoDB Streams</text><text x="127" y="61" class="sub ">Imágenes antes y después</text></g>
+<g transform="translate(592 135)"><rect width="245" height="84" rx="13" class="cold"/><text x="122.5" y="35" class="">Lambda Archive</text><text x="122.5" y="61" class="sub ">Valida y archiva</text></g>
+<g transform="translate(296 135)"><rect width="245" height="84" rx="13" class=""/><text x="122.5" y="35" class="">Auditoria</text><text x="122.5" y="61" class="sub ">Versiones en DynamoDB</text></g>
+<g transform="translate(0 135)"><rect width="245" height="84" rx="13" class=""/><text x="122.5" y="35" class="">Lambda Recovery</text><text x="122.5" y="61" class="sub ">Restaura por ID o fecha</text></g>
+<g transform="translate(592 256)"><rect width="245" height="84" rx="13" class=""/><text x="122.5" y="35" class="">S3 versionado</text><text x="122.5" y="61" class="sub ">Copia de cada evento</text></g>
+<g transform="translate(296 256)"><rect width="245" height="84" rx="13" class=""/><text x="122.5" y="35" class="">CloudWatch y SNS</text><text x="122.5" y="61" class="sub ">Alarma y avisos</text></g>
+<g transform="translate(0 256)"><rect width="245" height="84" rx="13" class=""/><text x="122.5" y="35" class="">Lambda Heal</text><text x="122.5" y="61" class="sub ">Recuperación opcional</text></g>
+<path class="line" d="M245 44H293"/>
+<path class="line" d="M541 44H589"/>
+<path class="line" d="M837 44H885"/>
+<path class="line" d="M1015 86V132"/>
+<path class="line" d="M888 177H840"/>
+<path class="line" d="M592 177H544"/>
+<path class="line" d="M296 177H248"/>
+<path class="line" d="M714 219V253"/>
+<path class="line" d="M592 207H563V298H544"/>
+<path class="line" d="M296 298H248"/>
+<path class="line" d="M123 135V109H970V89"/>
+<path class="line" d="M76 256V223"/>
+</svg><p class="note">El Stream captura las escrituras en la tabla, incluso las que omiten la API. Solo <b>Solicitudes</b> alimenta el procesador. Las restauraciones llevan una marca de origen para evitar alertas en bucle.</p><footer><span>infra/template.yaml · Python 3.12 · Un rol IAM por función</span><span>Santa Cloud &nbsp; / &nbsp; 03</span></footer></section>
+<section class=" "><header><span>03 &nbsp; / &nbsp; Sabotaje</span><b>Ensayo real en AWS</b></header><h2>Diez cambios directos en 40 segundos</h2><div class="stats"><div>
+<div class="stat"><span class="number red">5</span><span>regalos alterados</span></div>
+<div class="stat"><span class="number red">5</span><span>solicitudes eliminadas</span></div>
+<p>Con AutoHeal apagado, ejecutamos operaciones PartiQL sobre los primeros diez IDs. El panel identificó los diez afectados.</p>
+</div><figure><img src="../evidencias/03-panel-ataque.jpg" alt="Captura de 990 sanos, 5 alterados y 5 eliminados"></figure></div><footer><span>14:20:36 a 14:21:16 · Hora de Ecuador · evidencias/02-operaciones.json y 04-durante.json</span><span>Santa Cloud &nbsp; / &nbsp; 04</span></footer></section>
+<section class=" "><header><span>04 &nbsp; / &nbsp; Recuperación</span><b>Ensayo real en AWS</b></header><h2>La tabla vuelve a coincidir con el CSV</h2>
+<table class="chart"><thead><tr><th>Estado de la tabla</th><th>Iguales</th><th>Alterados</th><th>Eliminados</th><th>Sobrantes</th></tr></thead>
+<tbody><tr><td>Antes del ataque</td><td>1.000</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>Después del ataque</td><td>990</td><td class="red">5</td><td class="red">5</td><td>0</td></tr>
+<tr><td>Tras restaurar</td><td>1.000</td><td>0</td><td>0</td><td>0</td></tr></tbody></table>
+<div class="cards"><article><h3>Restauración desde el historial</h3><p>Desde las 14:20:32 recuperamos diez solicitudes. Repetir la operación no generó escrituras.</p></article><article><h3>Comprobación independiente</h3><p>Verificamos los diez campos y el SHA-256 contra el CSV. El cálculo excluye el campo de origen.</p></article></div><footer><span>Informes de comparación · evidencias/01-antes.json, 04-durante.json, 06-reintento.json y 07-despues.json</span><span>Santa Cloud &nbsp; / &nbsp; 05</span></footer></section>
+<section class="night "><header><span>05 &nbsp; / &nbsp; AutoHeal</span><b>Segundo ensayo en AWS</b></header><h2>El sexto cambio activó la recuperación</h2>
+<p>Tres ediciones y tres borrados en 60 segundos activaron el aviso de SNS a la función de recuperación.</p>
+<div class="track"><article><time>14:32:48</time><p>Comienza la prueba con una modificación directa de NAV-0011.</p></article><article><time>14:33:13</time><p>NAV-0016 se elimina. Se supera el umbral de cinco cambios.</p></article><article><time>14:33:15</time><p>Se completan las seis restauraciones sin intervención manual.</p></article></div>
+<div class="proof">AutoHeal: 6 restaurados, 0 sin cambios, 0 fallidos</div>
+<p class="note">En este ensayo transcurrieron unos dos segundos desde el sexto cambio.</p><footer><span>Hora de Ecuador · CloudWatch Logs · evidencias/14-cloudwatch-autoheal.json y 15-integridad-autoheal.json</span><span>Santa Cloud &nbsp; / &nbsp; 06</span></footer></section>
+<section class=" "><header><span>06 &nbsp; / &nbsp; Defensa técnica</span><b>Decisiones de operación</b></header><h2>Qué protege cada mecanismo</h2>
+<div class="two"><div class="memo">
+<h3>Integridad de una solicitud</h3><p>Recalculamos el hash y buscamos una versión íntegra. Un atacante que también recalcule el hash puede ocultar una alteración.</p>
+<h3>Daños generalizados</h3><p>PITR permite recuperar una tabla nueva. Conservamos también un respaldo manual previo al ensayo.</p>
+<h3>Ráfagas legítimas</h3><p>AutoHeal puede revertir cambios válidos. Tras la prueba lo desactivamos y mantuvimos las alertas.</p></div>
+<div><div class="green" style="font:90px Georgia;letter-spacing:-4px">1.000 / 1.000</div><p>solicitudes coinciden con el CSV al cierre de ambos ensayos.</p><div class="proof">NAV-0016 · DynamoDB Streams<br>19:33:13Z &nbsp; REMOVE<br>19:33:15Z &nbsp; INSERT · restauracion</div></div></div><footer><span>La suscripción por correo quedó pendiente de confirmación · evidencias/09-sns.json y 16-desactivado.json</span><span>Santa Cloud &nbsp; / &nbsp; 07</span></footer></section></main>
+<nav><button aria-label="Anterior" id="prev">‹</button> <button aria-label="Siguiente" id="next">›</button></nav>
+<script>
+const slides=[...document.querySelectorAll("section")], main=document.querySelector("main");
+let i=0;
+function fit(){
+  const scale=Math.min(innerWidth/1280,innerHeight/720);
+  main.style.transform="scale("+scale+") translate(-50%,-50%)";
+}
+function show(n){
+  slides[i].classList.remove("current");
+  i=Math.max(0,Math.min(n,slides.length-1));
+  slides[i].classList.add("current");
+}
+document.getElementById("prev").onclick=()=>show(i-1);
+document.getElementById("next").onclick=()=>show(i+1);
+addEventListener("keydown",e=>{
+  if(["ArrowRight","PageDown"].includes(e.key))show(i+1);
+  if(["ArrowLeft","PageUp"].includes(e.key))show(i-1);
+  if(e.key==="Home")show(0);
+  if(e.key==="End")show(slides.length-1);
+});
+addEventListener("resize",fit);fit();
+</script></body></html>
