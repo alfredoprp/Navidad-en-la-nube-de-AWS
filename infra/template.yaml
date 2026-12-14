@@ -1,7 +1,13 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Transform: AWS::Serverless-2016-10-31
+Transform:
+  - AWS::LanguageExtensions
+  - AWS::Serverless-2016-10-31
 Description: MEGATHLON 2026 - Navidad en la nube
 Parameters:
+  AutoHeal:
+    Type: String
+    AllowedValues: ['true', 'false']
+    Default: 'false'
   AlertEmail:
     Type: String
     Default: ''
@@ -22,6 +28,7 @@ Parameters:
     AllowedValues: ['true', 'false']
     Default: 'false'
 Conditions:
+  HealEnabled: !Equals [!Ref AutoHeal, 'true']
   SendMail: !Not [!Equals [!Ref AlertEmail, '']]
   Protected: !Equals [!Ref ProtectTables, 'true']
   Keep: !Equals [!Ref RetainData, 'true']
@@ -32,12 +39,18 @@ Globals:
     CodeUri: ../backend/
     Timeout: 28
     MemorySize: 512
+    LoggingConfig:
+      LogGroup: !Ref FunctionLogs
     Environment:
       Variables:
         TABLE: !Ref Solicitudes
         AUDIT: !Ref Auditoria
         HISTORY: !Ref History
 Resources:
+  FunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 7
   Solicitudes:
     Type: AWS::DynamoDB::Table
     UpdateReplacePolicy: !If [Keep, Retain, Delete]
@@ -224,30 +237,46 @@ Resources:
       Threshold: !Ref Threshold
       ComparisonOperator: GreaterThanThreshold
       TreatMissingData: notBreaching
+  ArchiveRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ArchiveEvents
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt FunctionLogs.Arn
+              - Effect: Allow
+                Action: [dynamodb:DescribeStream, dynamodb:GetRecords, dynamodb:GetShardIterator, dynamodb:ListStreams]
+                Resource: !GetAtt Solicitudes.StreamArn
+              - Effect: Allow
+                Action: [s3:PutObject]
+                Resource: !Sub '${History.Arn}/history/Solicitudes/*'
+              - Effect: Allow
+                Action: [dynamodb:PutItem, dynamodb:Query, dynamodb:GetItem, dynamodb:UpdateItem]
+                Resource: !GetAtt Auditoria.Arn
+              - Effect: Allow
+                Action: sns:Publish
+                Resource: !Ref Alerts
+              - Effect: Allow
+                Action: cloudwatch:PutMetricData
+                Resource: '*'
+                Condition:
+                  StringEquals:
+                    cloudwatch:namespace: Navidad2026
   Archive:
     Type: AWS::Serverless::Function
     Properties:
       Handler: stream.app.handler
-      Policies:
-        - Statement:
-            - Effect: Allow
-              Action: [dynamodb:DescribeStream, dynamodb:GetRecords, dynamodb:GetShardIterator, dynamodb:ListStreams]
-              Resource: !GetAtt Solicitudes.StreamArn
-            - Effect: Allow
-              Action: [s3:PutObject]
-              Resource: !Sub '${History.Arn}/history/Solicitudes/*'
-            - Effect: Allow
-              Action: [dynamodb:PutItem, dynamodb:Query, dynamodb:GetItem, dynamodb:UpdateItem]
-              Resource: !GetAtt Auditoria.Arn
-            - Effect: Allow
-              Action: sns:Publish
-              Resource: !Ref Alerts
-            - Effect: Allow
-              Action: cloudwatch:PutMetricData
-              Resource: '*'
-              Condition:
-                StringEquals:
-                  cloudwatch:namespace: Navidad2026
+      Role: !GetAtt ArchiveRole.Arn
       Environment:
         Variables:
           TOPIC: !Ref Alerts
@@ -317,6 +346,25 @@ Resources:
             ApiId: !Ref Api
             Method: POST
             Path: /restaurar-masivo
+  Heal:
+    Condition: HealEnabled
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: heal.app.handler
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:Scan, dynamodb:Query]
+              Resource: !GetAtt Auditoria.Arn
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem]
+              Resource: !GetAtt Solicitudes.Arn
+      Timeout: 180
+      Events:
+        Incident:
+          Type: SNS
+          Properties:
+            Topic: !Ref Alerts
 Outputs:
   ApiUrl:
     Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}'
