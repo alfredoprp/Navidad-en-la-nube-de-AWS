@@ -4,6 +4,16 @@ El equipo del Polo Norte administra cada solicitud de regalo como una fila. La a
 
 **Demostración recomendada.** Cargar el CSV, esperar 1.000 solicitudes sanas, sabotear diez registros, inspeccionar la alerta, restaurar el intervalo y acreditar el resultado con el CSV independiente. Mantener AutoHeal apagado durante la primera demostración para observar el daño.
 
+## Santa Cloud · Centro de operaciones
+
+![Acceso de operadores de Santa Cloud](docs/vistas/acceso.jpg)
+
+Las vistas previas del [panel de solicitudes](docs/vistas/panel.jpg), la [auditoría](docs/vistas/auditoria.jpg) y el [diseño móvil](docs/vistas/movil.jpg) se tomaron en Chrome con respuestas locales simuladas. Las evidencias del ensayo en AWS corresponden a la versión anterior del frontend.
+
+- Pulsa un estado para filtrar la lista. Vuelve a pulsarlo para quitar ese filtro. Los porcentajes se calculan sobre todas las solicitudes.
+- En Auditoría y recuperación, usa Verificar para actualizar los conteos. Descargar informe genera un JSON con la hora de consulta, la región, la integridad y los incidentes recientes. Puede contener datos personales si hay diferencias. Revísalo antes de compartirlo.
+- La cabecera muestra el valor de AutoHeal y la fecha en que se consultó CloudFormation al generar la configuración. Después de cambiar el parámetro, vuelve a generar y sincronizar el sitio. Si falta el valor se indica que está sin consultar.
+
 ## Arquitectura
 
 ```mermaid
@@ -89,7 +99,7 @@ Revisar el conjunto de cambios, permitir la creación de roles IAM y guardar la 
 
 ### Publicar la interfaz e invitar a un operador
 
-El script lee los Outputs de CloudFormation y genera `frontend/config.js` con la URL de la API, la región y el ID público del cliente Cognito. El resultado es específico del despliegue. Evitar incorporarlo al siguiente commit. Las demás salidas identifican la distribución, tablas, buckets y grupo de usuarios.
+El script lee los Outputs de CloudFormation y genera `frontend/config.js` con la URL de la API, la región, el ID público del cliente Cognito y el estado de AutoHeal al consultar el stack. El resultado es específico del despliegue. Evitar incorporarlo al siguiente commit. Las demás salidas identifican la distribución, tablas, buckets y grupo de usuarios.
 
 ```powershell
 $out = & $python scripts/configure_frontend.py --stack $stack --region $region | ConvertFrom-Json

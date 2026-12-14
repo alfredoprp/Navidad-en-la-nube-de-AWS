@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" fill="none">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1">
+   <stop stop-color="#093742"/><stop offset=".55" stop-color="#0c6069"/><stop offset="1" stop-color="#78c8be"/>
+  </linearGradient>
+  <radialGradient id="glow"><stop stop-color="#ffe7a7" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <pattern id="stars" width="186" height="131" patternUnits="userSpaceOnUse" fill="#fffde5">
+   <circle cx="12" cy="16" r="1.6"/><circle cx="89" cy="80" r="1.4"/><circle cx="154" cy="37" r="1"/><circle cx="35" cy="119" r="1"/>
+   <path d="M55 38l1.5 6 5 1-5 1-1.5 6-1.5-6-5-1 5-1z"/>
+  </pattern>
+  <g id="tree">
+   <path fill="#063946" d="M0 0l-22 50 9-2-20 37 12-4-25 44q42 11 92 0L21 81l12 4-20-37 9 2z"/>
+   <path fill="#09606a" d="M0 0l-22 50 9-2-20 37 12-4-25 44 45-13z"/>
+   <path fill="#e0fafa" d="M0 0l-21 44 21-10 20 10zM-13 48l-19 32 30-12 31 10-8-13-24-7-15 7zM-21 82l-21 34 42-15 38 11-13-20-24-4-24 10z"/>
+  </g>
+  <g id="forest">
+   <use href="#tree" transform="translate(0 13) scale(.67)"/>
+   <use href="#tree" transform="translate(50 0) scale(.88)"/>
+   <use href="#tree" transform="translate(97 27) scale(.59)"/>
+   <use href="#tree" transform="translate(137 15) scale(.79)"/>
+  </g>
+  <g id="pane">
+   <rect x="-3" y="-3" width="36" height="46" rx="2" fill="#713139"/>
+   <rect width="30" height="40" fill="#ffca69"/>
+   <path fill="#fff1af" d="M0 0h30L0 40z"/>
+   <path d="M15 0v40M0 18h30" stroke="#893b39" stroke-width="3"/>
+   <path d="M-4 41h38" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <g id="cabin">
+   <path fill="#9e3436" d="M-95-119H91V0H-95z"/>
+   <path fill="#662b39" d="M-95-113H91v18H-95z"/>
+   <path fill="#24465a" d="M-116-113l25-62H89l28 62z"/>
+   <path fill="#c4e3ee" d="M-116-121l25-60H89l27 60z"/>
+   <path d="M-113-123l22-55H88l22 54" stroke="#fff" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+   <use href="#pane" x="-81" y="-77"/><use href="#pane" x="54" y="-77"/>
+   <path fill="#d75143" d="M-45 0v-139L0-202l45 63V0z"/>
+   <path d="M-59-126L0-208l59 82" stroke="#6d2938" stroke-width="18" stroke-linejoin="round"/>
+   <path d="M-61-136L0-218l61 82" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+   <circle cy="-144" r="18" fill="#893434"/><circle cy="-144" r="13" fill="#ffdd84"/>
+   <path d="M0-158v28m-14-14h28" stroke="#923939" stroke-width="3"/>
+   <rect x="-34" y="-111" width="68" height="24" rx="3" fill="#fff1c3"/>
+   <path d="M-33-108L0-94l32-14" stroke="#b34636" stroke-width="3"/>
+   <path d="M-21 1v-56a21 21 0 0 1 42 0V1" fill="#10404b" stroke="#ffdeb0" stroke-width="5"/>
+   <circle cy="-46" r="11" stroke="#64ab72" stroke-width="7"/>
+   <circle cy="-57" r="4" fill="#f25946"/><circle cx="12" cy="-22" r="3" fill="#ffd879"/>
+   <path d="M-95-105h47m94 0h49" stroke="#ffdc81" stroke-linecap="round" stroke-width="6" stroke-dasharray="1 11"/>
+  </g>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h760v440H0z"/>
+ <path fill="url(#stars)" d="M0 0h760v340H0z"/>
+ <circle cx="598" cy="91" r="91" fill="url(#glow)"/>
+ <circle cx="598" cy="91" r="40" fill="#fff0bd"/>
+ <path fill="#458899" d="M0 315l170-127 60 43L350 135l117 92L656 126l104 95v219H0z"/>
+ <path fill="#a1d2d4" d="M298 177l52-42 58 46-35-11-9 12-19-22-11 13-9-7zM571 171l85-45 75 69-72-41-12 16-15-10-14 13-4-6z"/>
+ <path fill="#267384" d="M0 289l129-37 123 46 124-82 125 62 165-81 94 48v195H0z"/>
+ <g opacity=".57">
+  <use href="#forest" transform="translate(22 244) scale(.83)"/><use href="#forest" x="171" y="253"/>
+  <use href="#forest" x="311" y="240"/><use href="#forest" x="518" y="238"/><use href="#forest" x="670" y="231"/>
+ </g>
+ <path fill="#c2e2ed" d="M0 324Q289 269 469 347Q620 311 760 306V440H0z"/>
+ <use href="#cabin" transform="translate(266 337) scale(.41)"/>
+ <use href="#cabin" transform="translate(660 333) scale(.52)"/>
+ <use href="#tree" transform="translate(318 231) scale(.89)"/>
+ <path d="M539 199v-55h23v56" fill="#9c3f40"/>
+ <path d="M535 144h31" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+ <path d="M554 124c-45-28 40-40-10-75" stroke="#d9f2e6" opacity=".34" stroke-width="12" stroke-linecap="round"/>
+ <use href="#cabin" transform="translate(470 363) scale(1.09)"/>
+ <path fill="#e6f5fa" d="M0 369Q167 321 287 350T558 351Q658 329 760 367V440H0z"/>
+ <path d="M0 392Q194 360 361 386T760 374V440H0z" fill="white"/>
+ <path fill="#badbe8" d="M451 362c-117 29 148 38-52 78h102c123-53-79-58-12-78z"/>
+ <use href="#tree" transform="translate(348 220) scale(1.18)"/>
+ <use href="#tree" transform="translate(609 187) scale(1.48)"/>
+ <use href="#tree" transform="translate(668 265) scale(1.04)"/>
+ <use href="#tree" transform="translate(742 135) scale(2.18)"/>
+ <use href="#tree" transform="translate(95 147) scale(1.89)"/>
+ <use href="#tree" transform="translate(180 243) scale(1.1)"/>
+ <use href="#tree" transform="translate(-7 204) scale(1.86)"/>
+ <g transform="translate(265 296)">
+  <path d="M0 0v110" stroke="#cc3938" stroke-width="13"/>
+  <path d="M0 0v110" stroke="white" stroke-width="13" stroke-dasharray="10 12"/>
+  <circle r="11" fill="#f9b458"/>
+  <path fill="#15515a" d="M-54 15H40l16 16-16 16h-94z"/>
+  <path d="M-51 15h91" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+  <text x="-5" y="37" text-anchor="middle" fill="white" font-family="sans-serif" font-weight="700" font-size="13">POLO NORTE</text>
+ </g>
+ <path d="M0 419Q146 389 344 409L0 440zM760 423q-83-26-157-11l157 28z" fill="#dbeff7"/>
+</svg>

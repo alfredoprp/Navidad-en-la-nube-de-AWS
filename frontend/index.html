@@ -1,52 +1,101 @@
 <!doctype html>
 <html lang="es">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Correo del Polo Norte · 2026</title>
+<title>Santa Cloud · Polo Norte</title>
 <link rel="stylesheet" href="styles.css">
 <script defer src="config.js"></script>
 <script defer src="app.js"></script>
-<header><div><small>✦ &nbsp; POLO NORTE &nbsp; / &nbsp; OPERACIONES 2026</small>
-<h1>Correo de Navidad</h1></div><button id="logout" hidden>Salir</button></header>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="mark" viewBox="0 0 48 48">
+  <rect width="48" height="48" rx="15" fill="#cf3945"/>
+  <path d="M14 34a7 7 0 0 1-1-14 11 11 0 0 1 22 0 7 7 0 0 1-1 14Z" fill="white"/>
+  <path d="M24 17v14m-6-10 12 7m0-7-12 7" stroke="#cc3543" stroke-width="2.2" stroke-linecap="round"/>
+ </symbol>
+ <symbol id="editIcon" viewBox="0 0 24 24"><path d="M15 5l4 4M4 20l5-1L21 7l-4-4L5 15z"/></symbol>
+ <symbol id="timeIcon" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7m8-10v6l4 2"/></symbol>
+ <symbol id="deleteIcon" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></symbol>
+</svg>
 <main>
-<p role="status" id="notice"></p>
-<form id="login" class="card">
-<h2>Acceso de operadores</h2>
-<label>Usuario<input id="user" required autocomplete="username"></label>
-<label>Contraseña<input id="password" type="password" required autocomplete="current-password"></label>
-<label hidden id="challenge">Nueva contraseña<input id="newPass" type="password" autocomplete="new-password"></label>
-<button>Ingresar</button>
-</form>
+<div id="welcome">
+ <section class="postcard">
+  <div class="snow"></div>
+  <div class="intro">
+   <div class="brand"><svg><use href="#mark"/></svg> Santa Cloud</div>
+   <div class="introText"><small>✦ &nbsp; POLO NORTE &nbsp; · &nbsp; 2026</small>
+   <h1>Correo de Navidad</h1>
+   <p>Del primer deseo al último regalo.</p></div>
+  </div>
+ </section>
+ <form id="login">
+  <small>PORTAL DE OPERACIONES</small>
+  <h2>Acceso de operadores</h2>
+  <p>Ingresa con tu cuenta del Polo Norte.</p>
+  <label>Usuario<input id="user" placeholder="Nombre de usuario" required autocomplete="username"></label>
+  <label>Contraseña<input id="password" type="password" placeholder="Tu contraseña" required autocomplete="current-password"></label>
+  <label hidden id="challenge">Nueva contraseña<input id="newPass" type="password" autocomplete="new-password"></label>
+  <button>Ingresar <span aria-hidden="true">→</span></button>
+  <p role="alert" id="loginError"></p>
+  <footer>Acceso seguro con Amazon Cognito</footer>
+ </form>
+</div>
 <div id="workspace" hidden>
-<nav><button id="listTab">Solicitudes</button><button id="auditTab">Auditoría y recuperación</button></nav>
+<header><div class="wrap mast">
+ <div class="brand"><svg><use href="#mark"/></svg> Santa Cloud</div>
+ <nav><button id="listTab">Solicitudes</button><button id="auditTab">Auditoría y recuperación</button></nav>
+ <button id="logout" class="light">Salir ↗</button>
+</div></header>
+<div class="wrap">
+<p role="status" id="notice"></p>
+<div class="hero">
+ <div class="snow"></div>
+ <small>✦ &nbsp; POLO NORTE &nbsp; / &nbsp; NAVIDAD 2026</small>
+ <h1 id="heading">Centro de operaciones</h1>
+ <div id="context"></div>
+</div>
 <section id="listing">
-<div id="counts"></div>
+<div id="counts" aria-label="Filtrar por estado de entrega"></div>
 <div class="card">
-<div class="row"><h2>Solicitudes</h2><button id="add">+ Nueva solicitud</button></div>
-<form id="filters" class="row">
-<input id="term" type="search" aria-label="Buscar" placeholder="Nombre, apellido o ID">
-<select id="country" aria-label="País"></select>
-<select id="state" aria-label="Estado"></select>
-<button>Buscar</button></form>
-<div class="scroll"><table>
-<thead><tr><th>ID<th>Destinatario<th>Edad<th>Ubicación<th>Regalo<th>Fecha<th>Estado<th>Acciones</tr></thead>
-<tbody id="rows"></tbody></table></div>
-<div class="row"><button id="prev">← Anterior</button><span id="page"></span><button id="next">Siguiente →</button></div>
+ <div class="row top"><h2>Solicitudes <span id="total"></span></h2><button id="add" class="red">+ Nueva solicitud</button></div>
+ <form id="filters" class="row">
+ <input id="term" type="search" aria-label="Buscar" placeholder="Buscar nombre, apellido o ID">
+ <select id="country" aria-label="País"></select>
+ <select id="state" aria-label="Estado"></select>
+ <button>Buscar</button><button type="button" id="reset" class="light">Limpiar</button></form>
+ <div class="scroll"><table>
+ <thead><tr><th>ID</th><th>Destinatario</th><th>Edad</th><th>Ubicación</th><th>Regalo</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead>
+ <tbody id="rows"></tbody></table></div>
+ <p id="empty" hidden>Sin coincidencias. Prueba con otro nombre o limpia los filtros.</p>
+ <div class="row pager"><button class="light" id="prev">← Anterior</button><span id="page" aria-live="polite"></span><button class="light" id="next">Siguiente →</button></div>
 </div></section>
 <section id="audit" hidden>
-<div class="card"><div class="row"><h2>Integridad del registro</h2><button id="check">Verificar</button></div>
-<strong id="summary"></strong><details><summary>Ver diferencias e IDs</summary><pre id="diff"></pre></details></div>
+<div class="card space">
+ <div class="row top"><h2>Integridad del registro</h2>
+ <div class="row"><button id="export" class="light" disabled>Descargar informe ↓</button><button id="check">Verificar</button></div></div>
+ <div id="health"></div>
+ <div id="summary" aria-live="polite"></div>
+ <details><summary>Ver diferencias e IDs</summary><pre id="diff"></pre></details>
+</div>
 <div class="grid">
-<div class="card"><h2>Historial por solicitud</h2>
-<form id="lookup" class="row"><input aria-label="ID" id="lookupId" required pattern="NAV-[0-9]{4}" placeholder="NAV-0001"><button>Consultar</button></form>
-<div id="versions"></div></div>
-<div><div class="card"><h2>Restauración masiva</h2>
-<label>Desde (hora local)<input id="since" type="datetime-local" step="1"></label>
-<button class="red" id="bulk">Restaurar todo desde…</button><pre id="result"></pre></div>
-<div class="card"><h2>Incidentes recientes</h2><div id="incidents"></div></div></div></div>
-</section></div>
+<div class="card space">
+ <h2>Historial por solicitud</h2>
+ <p>Consulta también los IDs eliminados.</p>
+ <form id="lookup" class="row"><input aria-label="ID" id="lookupId" required pattern="NAV-[0-9]{4}" placeholder="NAV-0001"><button>Consultar</button></form>
+ <div id="versions"></div></div>
+<div><div class="card space"><h2>Restauración masiva</h2>
+ <p>Revierte las ediciones y eliminaciones desde la hora elegida. Incluye cambios legítimos.</p>
+ <label>Desde (hora local)<input id="since" type="datetime-local" step="1" required></label>
+ <button class="red" id="bulk">Restaurar todo desde…</button><pre id="result"></pre></div>
+ <div class="card space"><h2>Incidentes recientes</h2><p>Actividad en ventanas de 60 segundos.</p><div id="incidents"></div></div>
+</div></div>
+</section>
+<footer>Santa Cloud &nbsp; · &nbsp; MEGATHLON 2026 &nbsp; · &nbsp; Reto Cloud</footer>
+</div></div>
 </main>
-<dialog id="editor"><form id="edit"><h2>Solicitud</h2><div class="grid" id="fields"></div>
-<div class="row"><button type="button" id="cancel">Cancelar</button><button>Guardar</button></div>
+<dialog id="editor" aria-labelledby="editTitle"><form id="edit"><h2 id="editTitle">Solicitud</h2><div class="grid" id="fields"></div>
+<div class="row"><button type="button" class="light" id="cancel">Cancelar</button><button>Guardar</button></div>
 <p role="alert" id="formError"></p></form></dialog>
-</html>
+</body></html>
