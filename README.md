@@ -2,6 +2,8 @@
 
 **¿Es tu primera vez en el proyecto?** Sigue la [guía para revisar y probar Santa Cloud desde otra computadora](docs/README-companera.md). Incluye el acceso a GitHub y una prueba local sin cuenta de AWS.
 
+**[Ensayo en AWS ante el jurado](docs/README-ensayo-AWS.md)** · Sigue las consultas de DynamoDB, verifica ambos sabotajes y guarda los informes antes y después de recuperar.
+
 **[Reproducir el reto paso a paso](docs/README-demostracion.md)** · Prueba el CRUD en el navegador y repite el sabotaje, la restauración y AutoHeal con 1.000 solicitudes en memoria.
 
 El equipo del Polo Norte administra cada solicitud de regalo como una fila. La aplicación permite buscar por ID, nombre o apellido, filtrar por país y estado, editar, eliminar y recuperar solicitudes. El historial proviene de DynamoDB Streams, por lo que también observa cambios hechos desde la consola o la CLI.
