@@ -1,7 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
-from boto3.dynamodb.conditions import Attr
 from botocore.exceptions import ClientError
-from common import Problem, get, table
+from common import Problem, get, table, unchanged
 from history import baseline, groups, latest
 from model import differences, intact
 
@@ -12,12 +11,7 @@ def restore(key, target):
     current = get(key)
     if current and not differences(target, current):
         return "sin_cambios"
-    # El hash almacenado puede estar obsoleto. Comparar también los valores leídos.
-    guard = Attr("id_solicitud").not_exists()
-    if current:
-        guard = Attr("id_solicitud").exists()
-        for field in target.keys() | current.keys() | {"origen"}:
-            guard &= Attr(field).eq(current[field]) if field in current else Attr(field).not_exists()
+    guard = unchanged(current, target)
     table.put_item(Item=dict(target, origen="restauracion"), ConditionExpression=guard)
     return "restaurados"
 

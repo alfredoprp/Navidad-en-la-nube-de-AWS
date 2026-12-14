@@ -110,6 +110,23 @@ class Christmas(unittest.TestCase):
         request(crud, "DELETE /solicitudes/{id}", key)
         request(crud, "GET /solicitudes/{id}", key, status=404)
 
+    def test_edicion_protege_imagen(self):
+        from boto3.dynamodb.conditions import ConditionExpressionBuilder
+
+        key = self.a["id_solicitud"]
+        data = {k: self.a[k] for k in FIELDS}
+        self.current[key] = dict(self.a, regalo="Carbon")
+        request(crud, "PUT /solicitudes/{id}", key, data, status=409)
+        self.assertFalse(self.writes)
+        self.current[key] = self.a
+        with patch.object(common.table, "put_item") as put:
+            put.side_effect = ClientError({"Error": {"Code": "ConditionalCheckFailedException"}}, "PutItem")
+            request(crud, "PUT /solicitudes/{id}", key, data, status=409)
+            guard = put.call_args.kwargs["ConditionExpression"]
+            expr = ConditionExpressionBuilder().build_expression(guard)
+            self.assertTrue(set(self.a) <= set(expr.attribute_name_placeholders.values()))
+            self.assertIn("attribute_not_exists", expr.condition_expression)
+
     def sabotage(self):
         bad = dict(self.a, regalo="Carbon")
         self.current[self.a["id_solicitud"]] = bad

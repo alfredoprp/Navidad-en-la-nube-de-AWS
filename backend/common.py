@@ -2,6 +2,7 @@ import json
 import logging
 import os
 import boto3
+from boto3.dynamodb.conditions import Attr
 from botocore.exceptions import ClientError
 from model import plain
 
@@ -29,6 +30,16 @@ def pages(operation, **kwargs):
 
 def get(key):
     return plain(table.get_item(Key={"id_solicitud": key}, ConsistentRead=True).get("Item"))
+
+
+def unchanged(current, fields):
+    # Una modificación externa puede conservar el hash. Proteger cada campo leído.
+    if not current:
+        return Attr("id_solicitud").not_exists()
+    guard = Attr("id_solicitud").exists()
+    for field in sorted(set(fields) | current.keys() | {"origen"}):
+        guard &= Attr(field).eq(current[field]) if field in current else Attr(field).not_exists()
+    return guard
 
 
 def http(run):

@@ -1,6 +1,6 @@
 from collections import Counter
-from common import Problem, get, http, pages, table
-from model import identifier, validate
+from common import Problem, get, http, pages, table, unchanged
+from model import identifier, intact, validate
 
 
 @http
@@ -29,9 +29,12 @@ def handler(route, key, query, data):
         item = validate(dict(data, id_solicitud=data.get("id_solicitud", key)))
         if item["id_solicitud"] != key:
             raise ValueError("No se puede cambiar el ID")
-        if not get(key):
+        current = get(key)
+        if not current:
             raise Problem(404, "Solicitud inexistente")
-        table.put_item(Item=item, ConditionExpression="attribute_exists(id_solicitud)")
+        if not intact(current):
+            raise Problem(409, "Registro alterado. Revisa su historial antes de editar.")
+        table.put_item(Item=item, ConditionExpression=unchanged(current, item))
         return 200, item
     if route.startswith("DELETE"):
         row = table.delete_item(Key={"id_solicitud": key}, ReturnValues="ALL_OLD").get("Attributes")
