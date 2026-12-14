@@ -12,6 +12,30 @@ sns = boto3.client("sns")
 metrics = boto3.client("cloudwatch")
 
 
+def offset(moment, seconds):
+    return (parse_time(moment) + timedelta(seconds=seconds)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def windows(changes):
+    # Cada llegada puede cambiar también los cierres de los 59 segundos siguientes.
+    # Agrupar intervalos solapados para no consultar una vez por evento.
+    intervals = []
+    for moment in sorted({e["fecha"] for e in changes}):
+        last = offset(moment, 59)
+        if intervals and moment <= intervals[-1][1]:
+            intervals[-1] = (intervals[-1][0], last)
+        else:
+            intervals.append((moment, last))
+    for first, last in intervals:
+        condition = Key("entidad_id").eq("Actividad") & Key("timestamp").between(
+            offset(first, -59), last + "~")
+        activity = list(pages(audit.query, KeyConditionExpression=condition))
+        ends = {r["timestamp"].split("#", 1)[0] for r in activity if r["timestamp"] >= first}
+        for end in sorted(ends):
+            start = offset(end, -59)
+            yield start, end, [r for r in activity if start <= r["timestamp"] <= end + "~"]
+
+
 def detect(events):
     changes = [e for e in events if e["evento"] in ("MODIFY", "REMOVE")
                and e["origen"] != "restauracion"]
@@ -22,10 +46,7 @@ def detect(events):
         audit.put_item(Item={"entidad_id": "Actividad",
                              "timestamp": e["fecha"] + "#" + e["event_id"],
                              "id": e["entidad_id"].split("#", 1)[1]})
-    for end in sorted({e["fecha"] for e in changes}):
-        start = (parse_time(end) - timedelta(seconds=59)).strftime("%Y-%m-%dT%H:%M:%SZ")
-        rows = list(pages(audit.query, KeyConditionExpression=Key("entidad_id").eq("Actividad")
-                          & Key("timestamp").between(start, end + "~")))
+    for start, end, rows in windows(changes):
         count = len(rows)
         metrics.put_metric_data(Namespace="Navidad2026", MetricData=[
             {"MetricName": "Cambios60s", "Value": count, "Unit": "Count"}])

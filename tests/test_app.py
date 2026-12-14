@@ -168,6 +168,23 @@ class Christmas(unittest.TestCase):
         self.sns.publish.assert_called_once()
         self.assertEqual(compare(self.rows, {**self.rows, **self.current})["iguales"], 1000)
 
+    def test_llegada_tardia_y_reintento(self):
+        registros = []
+        with patch.dict(os.environ, THRESHOLD="5"):
+            for i, segundo in enumerate([5, 4, 3, 2, 1, 0]):
+                row = self.rows[f"NAV-{i + 1:04d}"]
+                cambio = record(i + 1, row, None)
+                cambio["dynamodb"]["ApproximateCreationDateTime"] += segundo
+                registros.append(cambio)
+                stream.handler({"Records": [cambio]}, None)
+            self.sns.publish.assert_called_once()
+            stream.handler({"Records": registros}, None)
+            self.sns.publish.assert_called_once()
+            aviso = json.loads(self.sns.publish.call_args.kwargs["Message"])
+            self.assertEqual(aviso["total"], 6)
+            self.assertEqual(len(aviso["ids"]), 6)
+            self.assertTrue(aviso["fecha"].endswith("05Z"))
+
     def test_csv(self):
         self.assertEqual(len(self.rows), 1000)
         table = dict(self.rows)
