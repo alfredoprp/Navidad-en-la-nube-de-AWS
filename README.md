@@ -12,6 +12,8 @@ El equipo del Polo Norte administra cada solicitud de regalo como una fila. La a
 
 Consulta la [auditoría del reto](docs/AUDITORIA.md) para revisar las pruebas, los límites de la recuperación y los casos pendientes.
 
+El [plan de mejoras](docs/README-mejoras.md) clasifica las propuestas por viabilidad, riesgo y esfuerzo, y explica cómo se publicarían en AWS.
+
 ## Defensa ante el jurado
 
 [Presentación en PDF](docs/Santa-Cloud.pdf) · [Diapositivas en HTML](docs/defensa.html) · [Guion de cuatro minutos](docs/guion.md)
