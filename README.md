@@ -10,6 +10,8 @@ El equipo del Polo Norte administra cada solicitud de regalo como una fila. La a
 
 **Demostración recomendada.** Cargar el CSV, esperar 1.000 solicitudes sanas, sabotear diez registros, inspeccionar la alerta, restaurar el intervalo y acreditar el resultado con el CSV independiente. Mantener AutoHeal apagado durante la primera demostración para observar el daño.
 
+Consulta la [auditoría del reto](docs/AUDITORIA.md) para revisar las pruebas, los límites de la recuperación y los casos pendientes.
+
 ## Defensa ante el jurado
 
 [Presentación en PDF](docs/Santa-Cloud.pdf) · [Diapositivas en HTML](docs/defensa.html) · [Guion de cuatro minutos](docs/guion.md)
