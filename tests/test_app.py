@@ -185,6 +185,60 @@ class Christmas(unittest.TestCase):
             self.assertEqual(len(aviso["ids"]), 6)
             self.assertTrue(aviso["fecha"].endswith("05Z"))
 
+    def test_aviso_repetido_tras_edicion_y_otro_borrado(self):
+        incident = self.sabotage()
+        message = {"Records": [{"Sns": {"Message": json.dumps(incident)}}]}
+        heal.handler(message, None)
+        key = self.a["id_solicitud"]
+        edited = dict(self.a, regalo="Peluche")
+        edited["hash"] = digest(edited)
+        self.current[key] = edited
+        # Aún no aparece la nueva edición en el Stream. La lectura debe protegerla.
+        with self.assertRaises(RuntimeError):
+            heal.handler(message, None)
+        self.assertEqual(self.current[key], edited)
+        restored = dict(self.a, origen="restauracion")
+        stream.handler({"Records": [record(5, dict(self.a, regalo="Carbon"), restored),
+                                    record(6, restored, edited)]}, None)
+        heal.handler(message, None)
+        self.assertEqual(self.current[key], edited)
+        result = request(recovery, "POST /restaurar-masivo",
+                         data={"desde": incident["desde"]}, status=207)
+        self.assertIn(key, result["fallidos"])
+        self.assertEqual(self.current[key], edited)
+        self.current.pop(key)
+        stream.handler({"Records": [record(7, edited, None)]}, None)
+        heal.handler(message, None)
+        self.assertNotIn(key, self.current)
+        self.assertEqual(len(self.writes), 2)
+
+    def test_autoheal_reintenta_solo_fallidos(self):
+        incident = self.sabotage()
+        message = {"Records": [{"Sns": {"Message": json.dumps(incident)}}]}
+        def partial(Item, **kw):
+            if Item["id_solicitud"] == self.b["id_solicitud"]:
+                raise ClientError({"Error": {"Code": "ConditionalCheckFailedException"}}, "PutItem")
+            self.write(Item)
+        with patch.object(common.table, "put_item", side_effect=partial):
+            with self.assertRaises(RuntimeError):
+                heal.handler(message, None)
+        self.assertEqual(len(self.writes), 1)
+        heal.handler(message, None)
+        self.assertEqual(len(self.writes), 2)
+        self.assertEqual(set(self.current), set(incident["ids"]))
+
+    def test_autoheal_respeta_ediciones_validas(self):
+        edited = dict(self.a, regalo="Peluche")
+        edited["hash"] = digest(edited)
+        key = self.a["id_solicitud"]
+        self.current[key] = edited
+        stream.handler({"Records": [record(1, None, self.a), record(2, None, self.b),
+                                    record(3, self.a, edited), record(4, self.b, None)]}, None)
+        message = self.sns.publish.call_args.kwargs["Message"]
+        heal.handler({"Records": [{"Sns": {"Message": message}}]}, None)
+        self.assertEqual(self.current[key], edited)
+        self.assertEqual(len(self.writes), 1)
+
     def test_csv(self):
         self.assertEqual(len(self.rows), 1000)
         table = dict(self.rows)

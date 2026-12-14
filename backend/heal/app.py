@@ -8,7 +8,11 @@ from restore import bulk
 def handler(event, context):
     for record in event["Records"]:
         incident = json.loads(record["Sns"]["Message"])
-        result = bulk(parse_time(incident["desde"]), set(incident["ids"]))
+        versions = incident.get("versiones", {})
+        if not versions or set(versions) != set(incident["ids"]):
+            log.warning("Aviso sin versiones completas. Revisar manualmente el incidente.")
+            continue
+        result = bulk(parse_time(incident["desde"]), versions)
         log.info("AutoHeal: %d restaurados, %d sin cambios, %d fallidos",
                  *(len(result[k]) for k in ("restaurados", "sin_cambios", "fallidos")))
         if result["fallidos"]:

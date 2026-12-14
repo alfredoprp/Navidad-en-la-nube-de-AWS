@@ -45,7 +45,8 @@ def detect(events):
     for e in changes:
         audit.put_item(Item={"entidad_id": "Actividad",
                              "timestamp": e["fecha"] + "#" + e["event_id"],
-                             "id": e["entidad_id"].split("#", 1)[1]})
+                             "id": e["entidad_id"].split("#", 1)[1],
+                             "version": e["timestamp"]})
     for start, end, rows in windows(changes):
         count = len(rows)
         metrics.put_metric_data(Namespace="Navidad2026", MetricData=[
@@ -55,7 +56,14 @@ def detect(events):
         ids = sorted({r["id"] for r in rows})
         # Un lote posterior puede ampliar la misma ráfaga. Conservar cada corte.
         key = {"entidad_id": "Incidente", "timestamp": f"{end}#{count:010d}"}
-        message = {"fecha": end, "desde": start, "total": count, "ids": ids}
+        # Fijar la última versión por ID incluso si hay varios cambios en un segundo.
+        versions = {}
+        for row in rows:
+            if row.get("version"):
+                key_id = row["id"]
+                versions[key_id] = max(versions.get(key_id, ""), row["version"])
+        message = {"fecha": end, "desde": start, "total": count, "ids": ids,
+                   "versiones": versions}
         try:
             audit.put_item(Item={**key, **message, "publicado": False},
                            ConditionExpression="attribute_not_exists(entidad_id)")
