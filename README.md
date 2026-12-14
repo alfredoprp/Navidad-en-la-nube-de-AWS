@@ -207,16 +207,26 @@ sam delete --stack-name $stack --region $region
 
 ## Evidencias
 
-Usar capturas sin tokens, contraseñas, direcciones personales ni identificadores de cuenta. Registrar hora UTC y commit probado. Completar con resultados reales.
+### Prueba en AWS del 14 de diciembre de 2026
 
-| Prueba | Evidencia que debe pegarse | Resultado observado |
-|---|---|---|
-| Infraestructura | Stack, CloudFront, OAC, PITR, Stream y parámetros | Pendiente |
-| Aplicación | Acceso, filtros, paginación, alta, edición y eliminación | Pendiente |
-| Referencia | SHA-256 del CSV, carga y primer cotejo | Pendiente |
-| Sabotaje directo | desde, IDs, diff y salida 1 | Pendiente |
-| Detección | Evento S3, Auditoria, incidente, SNS y alarma | Pendiente |
-| Recuperación | Versión elegida, intervalo y segundo intento sin escrituras | Pendiente |
-| Integridad final | Panel y salida completa del verificador con código 0 | Pendiente |
-| AutoHeal | Parámetro activo, logs y nuevo cotejo | Pendiente |
-| PITR opcional | Instante, nombre de tabla nueva y verificación | Pendiente |
+Stack `navidad-2026`, Ohio (`us-east-2`), base de código `4c70cae`. AutoHeal estaba desactivado. Antes del ensayo se confirmó que la copia `Navidad-Antes-Del-Grinch` estaba disponible. La recuperación usó el historial de la aplicación. El respaldo, PITR y el CSV quedaron como referencias independientes.
+
+| Momento | Iguales | Modificados | Eliminados | Sobrantes |
+|---|---:|---:|---:|---:|
+| [Antes](evidencias/01-antes.json) | 1.000 | 0 | 0 | 0 |
+| [Tras el sabotaje](evidencias/04-durante.json) | 990 | 5 | 5 | 0 |
+| [Después de recuperar](evidencias/07-despues.json) | 1.000 | 0 | 0 | 0 |
+
+1. **Sabotaje directo.** Entre las 14:20:36 y las 14:21:16 de Ecuador se ejecutaron [diez operaciones PartiQL](evidencias/02-operaciones.json) en DynamoDB, fuera de la API. Para NAV-0001 a NAV-0010 se cambió el regalo de los IDs impares a `Carbon del Grinch` sin actualizar el hash y se eliminaron los pares.
+2. **Detección.** El [panel](evidencias/03-panel-ataque.jpg) registró cinco cortes de la misma ráfaga, desde el sexto cambio hasta el décimo. El [detalle](evidencias/03-panel-ataque.json) identifica los regalos alterados y los IDs ausentes.
+3. **Recuperación.** Se pulsó Restaurar todo desde… con el instante `2026-12-14T19:20:32Z`. La [captura de recuperación](evidencias/05-restauracion.jpg) muestra el borrado y la reinserción de NAV-0002. El [resultado](evidencias/05-restauracion.json) contiene los diez IDs restaurados y cero fallidos. Al [repetir la operación](evidencias/06-reintento.json), los diez quedaron sin cambios.
+4. **Cotejo.** En cada etapa se leyeron todas las páginas de `SELECT * FROM Solicitudes` en la consola de DynamoDB. Se convirtieron edad y cantidad a enteros y se aplicó la función `compare` de [verify_integrity.py](scripts/verify_integrity.py) a los campos y hashes frente al CSV oficial. Los informes proceden de esa comparación, sin ejecutar la CLI del verificador con credenciales locales.
+
+### Evidencias complementarias
+
+| Prueba | Evidencia por incorporar |
+|---|---|
+| Arquitectura | Captura del stack, OAC, Stream y PITR |
+| Avisos | Correo SNS tras confirmar la suscripción y estado de la alarma CloudWatch |
+| AutoHeal opcional | Parámetro activo, registros y nuevo cotejo |
+| PITR opcional | Instante, tabla nueva y verificación |

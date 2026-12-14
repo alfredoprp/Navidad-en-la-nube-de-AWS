@@ -1,0 +1,51 @@
+{
+  "tabla": "Solicitudes",
+  "region": "us-east-2",
+  "fuente": "DynamoDB PartiQL SELECT * FROM Solicitudes, resultados de consola cotejados con verify_integrity.compare",
+  "sha256_csv": "c933c813992e9cc4650756a34d67a44e8c46532d553ff44b80ff8cd0eb3f09a8",
+  "iguales": 990,
+  "modificados": 5,
+  "eliminados": 5,
+  "sobrantes": 0,
+  "diferencias": {
+    "NAV-0001": {
+      "regalo": {
+        "esperado": "Bicicleta",
+        "actual": "Carbon del Grinch"
+      }
+    },
+    "NAV-0003": {
+      "regalo": {
+        "esperado": "Tableta",
+        "actual": "Carbon del Grinch"
+      }
+    },
+    "NAV-0005": {
+      "regalo": {
+        "esperado": "Camara instantanea",
+        "actual": "Carbon del Grinch"
+      }
+    },
+    "NAV-0007": {
+      "regalo": {
+        "esperado": "Set de pintura",
+        "actual": "Carbon del Grinch"
+      }
+    },
+    "NAV-0009": {
+      "regalo": {
+        "esperado": "Muneca",
+        "actual": "Carbon del Grinch"
+      }
+    }
+  },
+  "ids_eliminados": [
+    "NAV-0002",
+    "NAV-0004",
+    "NAV-0006",
+    "NAV-0008",
+    "NAV-0010"
+  ],
+  "ids_sobrantes": [],
+  "hora_utc": "2026-12-14T19:21:54.052255+00:00"
+}

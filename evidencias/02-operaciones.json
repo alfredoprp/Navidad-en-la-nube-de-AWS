@@ -1,0 +1,95 @@
+{
+  "operaciones": [
+    {
+      "id": "NAV-0001",
+      "operacion": "UPDATE",
+      "resultado": [
+        "Completado",
+        "Iniciado el 14/12/2026, 2:20:36 p.m.",
+        "Tiempo transcurrido 262ms"
+      ]
+    },
+    {
+      "id": "NAV-0002",
+      "operacion": "DELETE",
+      "resultado": [
+        "Completado",
+        "Iniciado el 14/12/2026, 2:20:41 p.m.",
+        "Tiempo transcurrido 192ms"
+      ]
+    },
+    {
+      "id": "NAV-0003",
+      "operacion": "UPDATE",
+      "resultado": [
+        "Completado",
+        "Iniciado el 14/12/2026, 2:20:45 p.m.",
+        "Tiempo transcurrido 132ms"
+      ]
+    },
+    {
+      "id": "NAV-0004",
+      "operacion": "DELETE",
+      "resultado": [
+        "Completado",
+        "Iniciado el 14/12/2026, 2:20:48 p.m.",
+        "Tiempo transcurrido 422ms"
+      ]
+    },
+    {
+      "id": "NAV-0005",
+      "operacion": "UPDATE",
+      "resultado": [
+        "Completado",
+        "Iniciado el 14/12/2026, 2:20:54 p.m.",
+        "Tiempo transcurrido 133ms"
+      ]
+    },
+    {
+      "id": "NAV-0006",
+      "operacion": "DELETE",
+      "resultado": [
+        "Completado",
+        "Iniciado el 14/12/2026, 2:20:57 p.m.",
+        "Tiempo transcurrido 129ms"
+      ]
+    },
+    {
+      "id": "NAV-0007",
+      "operacion": "UPDATE",
+      "resultado": [
+        "Completado",
+        "Iniciado el 14/12/2026, 2:21:02 p.m.",
+        "Tiempo transcurrido 244ms"
+      ]
+    },
+    {
+      "id": "NAV-0008",
+      "operacion": "DELETE",
+      "resultado": [
+        "Completado",
+        "Iniciado el 14/12/2026, 2:21:07 p.m.",
+        "Tiempo transcurrido 131ms"
+      ]
+    },
+    {
+      "id": "NAV-0009",
+      "operacion": "UPDATE",
+      "resultado": [
+        "Completado",
+        "Iniciado el 14/12/2026, 2:21:11 p.m.",
+        "Tiempo transcurrido 124ms"
+      ]
+    },
+    {
+      "id": "NAV-0010",
+      "operacion": "DELETE",
+      "resultado": [
+        "Completado",
+        "Iniciado el 14/12/2026, 2:21:16 p.m.",
+        "Tiempo transcurrido 127ms"
+      ]
+    }
+  ],
+  "hora_utc": "2026-12-14T19:21:16.758132+00:00"
+}

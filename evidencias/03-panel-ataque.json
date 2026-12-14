@@ -1,0 +1,52 @@
+{
+  "estado": "990 sanos · 5 alterados · 5 eliminados · 0 sin referencia",
+  "detalle": {
+    "sanos": 990,
+    "alterados": 5,
+    "eliminados": 5,
+    "diferencias": {
+      "NAV-0009": {
+        "regalo": {
+          "esperado": "Muneca",
+          "actual": "Carbon del Grinch"
+        }
+      },
+      "NAV-0001": {
+        "regalo": {
+          "esperado": "Bicicleta",
+          "actual": "Carbon del Grinch"
+        }
+      },
+      "NAV-0007": {
+        "regalo": {
+          "esperado": "Set de pintura",
+          "actual": "Carbon del Grinch"
+        }
+      },
+      "NAV-0005": {
+        "regalo": {
+          "esperado": "Camara instantanea",
+          "actual": "Carbon del Grinch"
+        }
+      },
+      "NAV-0003": {
+        "regalo": {
+          "esperado": "Tableta",
+          "actual": "Carbon del Grinch"
+        }
+      }
+    },
+    "ids_eliminados": [
+      "NAV-0008",
+      "NAV-0006",
+      "NAV-0010",
+      "NAV-0004",
+      "NAV-0002"
+    ],
+    "sin_historial_integro": []
+  },
+  "incidentes": "2026-12-14T19:21:16Z · 10 cambios en 60 s\n\n2026-12-14T19:21:11Z · 9 cambios en 60 s\n\n2026-12-14T19:21:08Z · 8 cambios en 60 s\n\n2026-12-14T19:21:02Z · 7 cambios en 60 s\n\n2026-12-14T19:20:57Z · 6 cambios en 60 s",
+  "restauracion": "",
+  "aviso": "",
+  "hora_utc": "2026-12-14T19:21:29.744333+00:00"
+}
